@@ -28,3 +28,14 @@ export interface Painel {
 
 export const obterPainel = () =>
     api.get<Painel>('/web/v1/painel', { params: { municipio: 'Lavras' } }).then((r) => r.data);
+
+/** Resposta do Monitoramento: o acumulado de 72 h da região, não o valor enviado. */
+export interface Acumulado {
+    regiaoId: string;
+    janela: string;
+    valorMm: number;
+    calculadoEm: string;
+}
+
+export const simularChuva = (regiaoId: string, valorMm: number) =>
+    api.post<Acumulado>('/web/v1/simulacoes/chuva', { regiaoId, valorMm }).then((r) => r.data);
