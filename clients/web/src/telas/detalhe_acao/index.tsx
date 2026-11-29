@@ -124,7 +124,7 @@ export default function DetalheAcao() {
                                 </Stack>
                             ) : a.estado === 'CONFIRMADA' ? (
                                 <Typography>
-                                    Equipe {equipe ?? 'não identificada'} e{' '}
+                                    {equipe ?? 'Equipe não identificada'} e{' '}
                                     {recurso ?? 'veículo não identificado'} reservados para{' '}
                                     {dataCurta(a.data)}, {rotulo(a.turno).toLowerCase()}.
                                 </Typography>
