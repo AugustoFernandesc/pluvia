@@ -11,3 +11,6 @@ data:
   POSTGRES_DB: monitoramento
   POSTGRES_USER: monitoramento
   PGDATA: /var/lib/postgresql/data/pgdata
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_VHOST: pluvia
