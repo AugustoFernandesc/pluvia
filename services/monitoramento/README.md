@@ -1,3 +1,20 @@
+# Monitoramento
+
+Nesta versão o serviço faz uma coisa: recebe chuva simulada para a demonstração e publica o acumulado de 72 horas da região. Contrato completo em [contrato-simulacao-chuva.md](../../docs/parte4/contrato-simulacao-chuva.md).
+
+| Peça | Onde |
+| ---- | ---- |
+| `POST /v1/simulacoes/chuva` (`{ regiaoId, valorMm }`, 201 com o acumulado) | `src/app/simulacoes` |
+| Leituras em hypertable do TimescaleDB (`leituras_chuva`) | `src/infra/db/migrations` |
+| Grava, soma as 72 h e publica `monitoramento.acumulado.atualizado` | `src/@core/use-cases/acumulados.ts` |
+| Republica o acumulado de cada região a cada 60 s | `src/infra/mensageria/republicador-acumulados.ts` |
+
+Sem outbox, de propósito ([05-dados.md](../../docs/arquitetura/05-dados.md)): o acumulado é recalculável, então uma publicação perdida é corrigida na republicação seguinte. Se o RabbitMQ estiver fora, a rota responde 201 mesmo assim.
+
+Variáveis além das do modelo abaixo: `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_VHOST` (no `compose.yaml`) e `RABBITMQ_USER`, `RABBITMQ_PASSWORD` (no `.env`, iguais a `RABBITMQ_SERVICOS_*` de `infra/rabbitmq/.env`). Os testes e2e sobem TimescaleDB e RabbitMQ com Testcontainers.
+
+O texto a seguir é o do modelo de serviço de onde este saiu.
+
 # Modelo de serviço NestJS
 
 Ponto de partida de todo serviço NestJS do Pluvia. Traz Clean Architecture, configuração por ambiente, `GET /health` com verificação do PostgreSQL, imagem Docker multi-stage e o `compose.yaml` com o banco próprio do serviço.
