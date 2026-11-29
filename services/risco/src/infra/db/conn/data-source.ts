@@ -1,6 +1,7 @@
 import { DataSourceOptions } from 'typeorm';
 
 import { CriaSinalizacoesEOutbox1764100000000 } from '@infra/db/escrita/migrations/1764100000000-CriaSinalizacoesEOutbox';
+import { CriaMensagensProcessadasEscrita1764200000000 } from '@infra/db/escrita/migrations/1764200000000-CriaMensagensProcessadasEscrita';
 import { OutboxSchema } from '@infra/db/escrita/repositories/outbox.schema';
 import { SinalizacaoSchema } from '@infra/db/escrita/repositories/sinalizacao.schema';
 import { CriaPanoramas1764100000001 } from '@infra/db/leitura/migrations/1764100000001-CriaPanoramas';
@@ -40,7 +41,7 @@ interface ConteudoDoBanco {
 const CONTEUDO: Record<NomeDoBanco, ConteudoDoBanco> = {
   [BANCO_ESCRITA]: {
     entities: [SinalizacaoSchema, OutboxSchema],
-    migrations: [CriaSinalizacoesEOutbox1764100000000],
+    migrations: [CriaSinalizacoesEOutbox1764100000000, CriaMensagensProcessadasEscrita1764200000000],
   },
   [BANCO_LEITURA]: {
     entities: [PanoramaSchema],
