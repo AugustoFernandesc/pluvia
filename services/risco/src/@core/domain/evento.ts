@@ -23,6 +23,7 @@ export function criarEnvelope<D extends Record<string, unknown>>(
   dados: D,
   ocorridoEm: Date,
   correlationId?: string,
+  causationId?: string,
 ): Envelope<D> {
   return {
     id: randomUUID(),
@@ -31,7 +32,7 @@ export function criarEnvelope<D extends Record<string, unknown>>(
     origem: 'risco',
     ocorridoEm: ocorridoEm.toISOString(),
     correlationId: correlationId ?? randomUUID(),
-    causationId: null,
+    causationId: causationId ?? null,
     dados,
   };
 }
