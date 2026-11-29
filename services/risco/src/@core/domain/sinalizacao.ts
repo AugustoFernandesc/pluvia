@@ -92,4 +92,22 @@ export interface RepositorioSinalizacoes {
   ): Promise<Sinalizacao | null>;
 }
 
+/** Resultado de avaliar um evento no modelo de escrita. */
+export type ResultadoDaAvaliacao = 'emitida' | 'sem-mudanca' | 'repetido';
+
+export interface RepositorioAvaliacoes {
+  /**
+   * Numa transação do banco de escrita: registra o id do evento (se já
+   * estava, devolve 'repetido'), calcula o nível das sinalizações ABERTA da
+   * região (o mais grave; NORMAL sem nenhuma), pede a decisão e, se houver
+   * mudança, grava a sinalização e os eventos na outbox.
+   */
+  registrarAvaliacao(
+    evento: { id: string; tipo: string },
+    regiaoId: string,
+    decidir: (nivelDasAbertas: NivelAtencao) => ResultadoDaMudanca | null,
+  ): Promise<{ resultado: ResultadoDaAvaliacao; sinalizacao?: Sinalizacao }>;
+}
+
 export const REPOSITORIO_SINALIZACOES = Symbol('RepositorioSinalizacoes');
+export const REPOSITORIO_AVALIACOES = Symbol('RepositorioAvaliacoes');

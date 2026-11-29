@@ -9,6 +9,8 @@ import request from 'supertest';
 
 import { configurarApp } from '@ioc/configurar-app';
 
+import { IMAGEM_TIMESCALE } from './imagens';
+
 function obterPortaLivre(): Promise<number> {
   return new Promise((resolve, reject) => {
     const servidor = createServer();
@@ -33,7 +35,7 @@ describe('GET /health (e2e)', () => {
     // O Docker sorteia outra porta do host quando o container reinicia. A porta
     // fica fixa para a aplicação, que não é recriada, achar o banco de volta.
     portaDoBanco = await obterPortaLivre();
-    banco = await new PostgreSqlContainer('postgres:17-alpine')
+    banco = await new PostgreSqlContainer(IMAGEM_TIMESCALE)
       .withExposedPorts({ container: 5432, host: portaDoBanco })
       .start();
 
@@ -42,6 +44,13 @@ describe('GET /health (e2e)', () => {
     process.env.POSTGRES_DB = banco.getDatabase();
     process.env.POSTGRES_USER = banco.getUsername();
     process.env.POSTGRES_PASSWORD = banco.getPassword();
+    // O health não depende do RabbitMQ: a conexão só abre quando há o que
+    // publicar, e este teste não grava leitura nenhuma.
+    process.env.RABBITMQ_HOST = '127.0.0.1';
+    process.env.RABBITMQ_PORT = '5672';
+    process.env.RABBITMQ_VHOST = 'pluvia';
+    process.env.RABBITMQ_USER = 'guest';
+    process.env.RABBITMQ_PASSWORD = 'guest';
     process.env.PORT = '3000';
 
     // O ConfigModule valida o ambiente ao carregar o módulo, então o AppModule

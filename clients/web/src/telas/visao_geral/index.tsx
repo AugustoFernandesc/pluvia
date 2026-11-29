@@ -16,6 +16,7 @@ import { useConsulta } from '../../useConsulta';
 import { obterPainel } from './api';
 import { MapaRegioes } from './MapaRegioes';
 import { PainelRegioes } from './PainelRegioes';
+import { SimulacaoChuva } from './SimulacaoChuva';
 
 interface IndicadorProps {
     icone: ReactNode;
@@ -146,6 +147,11 @@ export default function VisaoGeral() {
                             />
                         </Box>
                         <Bastidores>
+                            <SimulacaoChuva
+                                painel={painel}
+                                selecionada={selecionada}
+                                aoTerminar={recarregar}
+                            />
                             <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
                                 GET /web/v1/painel · o BFF Web juntou Risco (modelo de leitura),
                                 Operações e Território · atualizado em{' '}

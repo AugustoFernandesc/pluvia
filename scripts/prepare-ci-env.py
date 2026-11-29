@@ -72,7 +72,7 @@ def synchronize_rabbitmq_service_credentials() -> None:
     """Keep every RabbitMQ consumer aligned with the generated service account."""
     rabbitmq_path = ROOT / "infra" / "rabbitmq" / ".env"
     rabbitmq = read_env_example(rabbitmq_path)
-    for service in ("risco", "operacoes", "equipes", "frota"):
+    for service in ("risco", "operacoes", "equipes", "frota", "monitoramento"):
         service_path = ROOT / "services" / service / ".env"
         values = read_env_example(service_path)
         values["RABBITMQ_USER"] = rabbitmq["RABBITMQ_SERVICOS_USER"]

@@ -13,7 +13,10 @@ import { ClienteServicosService } from '@app/integracao/cliente-servicos.service
 import { PainelController } from '@app/painel/painel.controller';
 import { PanoramasController } from '@app/panoramas/panoramas.controller';
 import { RegioesController } from '@app/regioes/regioes.controller';
+import { SimulacoesController } from '@app/simulacoes/simulacoes.controller';
 import { SinalizacoesController } from '@app/sinalizacoes/sinalizacoes.controller';
+
+import { PlanejamentoController } from '@app/planejamento/planejamento.controller';
 
 import { GlobalModule } from './global.module';
 
@@ -23,11 +26,13 @@ import { GlobalModule } from './global.module';
     HealthController,
     TechnicalController,
     RegioesController,
+    PlanejamentoController,
     AcoesController,
     PainelController,
     PanoramasController,
     SinalizacoesController,
     ConsultasController,
+    SimulacoesController,
   ],
   providers: [
     JwtVerifierService,

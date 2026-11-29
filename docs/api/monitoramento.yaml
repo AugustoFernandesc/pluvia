@@ -14,6 +14,7 @@ tags:
   - name: Leituras
   - name: Previsoes
   - name: Ingestao
+  - name: Simulacao
 
 paths:
   /estacoes:
@@ -223,6 +224,35 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Ingestao' }
         '404': { $ref: '#/components/responses/NaoEncontrado' }
+
+  /simulacoes/chuva:
+    post:
+      tags: [Simulacao]
+      operationId: simularChuva
+      summary: Grava uma chuva simulada e devolve o acumulado de 72 h da região
+      description: |
+        Usada pela demonstração (docs/parte4/contrato-simulacao-chuva.md). Grava uma leitura com
+        origem SIMULADA no horário atual e publica AcumuladoAtualizado em pluvia.eventos. A região
+        não é validada: o Monitoramento não tem cópia do Território.
+      parameters:
+        - { name: X-Request-ID, in: header, schema: { type: string, format: uuid }, description: Vira o correlationId do evento }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [regiaoId, valorMm]
+              properties:
+                regiaoId: { type: string, format: uuid }
+                valorMm: { type: number, exclusiveMinimum: true, minimum: 0, maximum: 300 }
+      responses:
+        '201':
+          description: Leitura gravada; valorMm é o acumulado da janela, não o valor enviado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Acumulado' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
 
 components:
   parameters:

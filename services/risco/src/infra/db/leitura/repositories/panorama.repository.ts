@@ -3,7 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 
 import {
-  DocumentoPanorama,
+  EstadoPanorama,
   FiltroPanoramas,
   Panorama,
   RepositorioPanoramas,
@@ -44,7 +44,7 @@ export class RepositorioPanoramasTypeorm implements RepositorioPanoramas {
   projetar(
     evento: { id: string; tipo: string },
     regiaoId: string,
-    mudanca: (documento: DocumentoPanorama) => DocumentoPanorama,
+    mudanca: (atual: EstadoPanorama) => EstadoPanorama,
   ): Promise<{ resultado: ResultadoDaProjecao; versao?: number }> {
     return this.leitura.transaction(async (m) => {
       // Idempotência: se o id já está na tabela, o evento já foi aplicado.
@@ -55,19 +55,21 @@ export class RepositorioPanoramasTypeorm implements RepositorioPanoramas {
       );
       if (novos.length === 0) return { resultado: 'repetido' as const };
 
-      const linhas: { documento: DocumentoPanorama }[] = await m.query(
-        'SELECT documento FROM panorama_regiao WHERE regiao_id = $1 FOR UPDATE',
-        [regiaoId],
-      );
+      const linhas: { nivel_atencao: EstadoPanorama['nivelAtencao']; documento: EstadoPanorama['documento'] }[] =
+        await m.query(
+          'SELECT nivel_atencao, documento FROM panorama_regiao WHERE regiao_id = $1 FOR UPDATE',
+          [regiaoId],
+        );
       if (linhas.length === 0) return { resultado: 'sem-panorama' as const };
+      const novo = mudanca({ nivelAtencao: linhas[0].nivel_atencao, documento: linhas[0].documento });
 
       // Em UPDATE ... RETURNING, o TypeORM devolve [linhas, quantidade].
       const [atualizadas]: [{ versao: string }[], number] = await m.query(
         `UPDATE panorama_regiao
-            SET documento = $2, versao = versao + 1, atualizado_em = now()
+            SET nivel_atencao = $2, documento = $3, versao = versao + 1, atualizado_em = now()
           WHERE regiao_id = $1
         RETURNING versao`,
-        [regiaoId, JSON.stringify(mudanca(linhas[0].documento))],
+        [regiaoId, novo.nivelAtencao, JSON.stringify(novo.documento)],
       );
       return { resultado: 'aplicado' as const, versao: Number(atualizadas[0].versao) };
     });
