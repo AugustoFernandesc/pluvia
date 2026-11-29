@@ -117,10 +117,22 @@ describe('POST /v1/simulacoes/chuva (e2e)', () => {
     recebidos.length = 0;
   });
 
-  it('responde 201 com o acumulado de 72 horas, que soma as leituras da região', async () => {
-    const http = request(app.getHttpServer());
+  /**
+   * Simula e espera o evento do próprio pedido chegar na fila. Sem isso, o
+   * evento de um teste pode chegar depois do beforeEach do seguinte.
+   */
+  async function simular(corpo: { regiaoId: string; valorMm: number }) {
+    const requestId = randomUUID();
+    const resposta = await request(app.getHttpServer())
+      .post('/v1/simulacoes/chuva')
+      .set('X-Request-ID', requestId)
+      .send(corpo);
+    await esperarAte(() => recebidos.some((e) => e.correlationId === requestId));
+    return { resposta, requestId };
+  }
 
-    const primeira = await http.post('/v1/simulacoes/chuva').send({ regiaoId: BAIXADA, valorMm: 40 });
+  it('responde 201 com o acumulado de 72 horas, que soma as leituras da região', async () => {
+    const { resposta: primeira } = await simular({ regiaoId: BAIXADA, valorMm: 40 });
     expect(primeira.status).toBe(201);
     expect(primeira.body).toEqual({
       regiaoId: BAIXADA,
@@ -129,7 +141,7 @@ describe('POST /v1/simulacoes/chuva (e2e)', () => {
       calculadoEm: expect.any(String),
     });
 
-    const segunda = await http.post('/v1/simulacoes/chuva').send({ regiaoId: BAIXADA, valorMm: 30 });
+    const { resposta: segunda } = await simular({ regiaoId: BAIXADA, valorMm: 30 });
     expect(segunda.status).toBe(201);
     expect(segunda.body.valorMm).toBe(70);
   });
@@ -141,22 +153,14 @@ describe('POST /v1/simulacoes/chuva (e2e)', () => {
       [randomUUID(), ALTO],
     );
 
-    const resposta = await request(app.getHttpServer())
-      .post('/v1/simulacoes/chuva')
-      .send({ regiaoId: ALTO, valorMm: 10.5 });
+    const { resposta } = await simular({ regiaoId: ALTO, valorMm: 10.5 });
 
     expect(resposta.status).toBe(201);
     expect(resposta.body.valorMm).toBe(10.5);
   });
 
   it('publica AcumuladoAtualizado com os dados da resposta e o X-Request-ID como correlationId', async () => {
-    const requestId = randomUUID();
-
-    const resposta = await request(app.getHttpServer())
-      .post('/v1/simulacoes/chuva')
-      .set('X-Request-ID', requestId)
-      .send({ regiaoId: BAIXADA, valorMm: 5 });
-    await esperarAte(() => recebidos.length > 0);
+    const { resposta, requestId } = await simular({ regiaoId: BAIXADA, valorMm: 5 });
 
     expect(recebidos).toHaveLength(1);
     expect(recebidos[0]).toEqual({
