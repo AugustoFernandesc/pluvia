@@ -5,8 +5,8 @@ Combina o que cada um implementa para o botão "Simular chuva" da Visão geral f
 | Parte | Dono | Onde |
 |---|---|---|
 | B1: recebe a chuva simulada e publica o acumulado | Alexandre | `services/monitoramento` |
-| B2: avalia o acumulado e emite a sinalização | Mark | `services/risco` |
-| B3: rota do painel para disparar a simulação | Lucas | `services/bff-web` |
+| B2: avalia o acumulado e emite a sinalização | Mark (feito por Alexandre) | `services/risco` |
+| B3: rota do painel para disparar a simulação | Lucas (feito por Alexandre) | `services/bff-web` |
 | Botão na Visão geral | Alexandre | `clients/web` |
 
 ## Fluxo
@@ -50,7 +50,7 @@ O BFF precisa passar a conhecer o Monitoramento (`MONITORAMENTO_URL`, novo valor
 
 `POST /v1/simulacoes/chuva`, mesmo corpo e mesmas validações.
 
-O Monitoramento grava uma leitura de chuva com origem simulada e o horário atual, soma as leituras da região nas últimas 72 horas e publica o evento pela outbox, na mesma transação da leitura.
+O Monitoramento grava uma leitura de chuva com origem simulada e o horário atual, soma as leituras da região nas últimas 72 horas e publica o evento logo depois de gravar. Ele não usa outbox, como decidido em [05-dados.md](../arquitetura/05-dados.md): o acumulado é recalculável, então a cada minuto o serviço republica o acumulado atual de toda região com leitura nas últimas 72 horas. Se a publicação falhar, a rota responde `201` mesmo assim e o valor sai na republicação seguinte.
 
 Resposta `201`:
 
@@ -89,7 +89,7 @@ Exchange `pluvia.eventos`, chave `monitoramento.acumulado.atualizado`, envelope 
 
 Nesta versão só existe a janela `H72`. O campo fica no evento para outras janelas entrarem sem mudar o formato.
 
-O Risco consome pela fila `risco.avaliador`, que já está declarada em `infra/rabbitmq/definitions.json`. O consumidor ignora um `id` de envelope que já processou e ignora região sem panorama, registrando no log.
+O Risco consome pela fila `risco.avaliador`, que já está declarada em `infra/rabbitmq/definitions.json`. O consumidor ignora um `id` de envelope que já processou e ignora região sem panorama, registrando no log. Por causa da republicação, o mesmo acumulado chega de novo a cada minuto com outro `id`; a regra da seção 4 faz disso um no-op.
 
 ## 4. Regra de nível no Risco (B2)
 
@@ -101,6 +101,8 @@ Limiares fixos, iguais para todas as regiões, sobre o acumulado de 72 horas:
 | 30 mm ou mais | `OBSERVACAO` |
 | 60 mm ou mais | `ATENCAO` |
 | 90 mm ou mais | `ALTA_ATENCAO` |
+
+O nível atual da região é o mais grave entre o `nivelAtencao` do panorama e as sinalizações `ABERTA` dela no banco de escrita. O panorama é o nível que o painel mostra e não desce quando alguém reconhece uma sinalização, então reconhecer não faz a mesma chuva emitir de novo; as abertas cobrem a sinalização recém-emitida que o projetor ainda não aplicou.
 
 Quando o nível calculado é **mais grave** que o nível atual da região, o Risco grava uma sinalização e publica `SinalizacaoEmitida`. Quando é igual ou mais brando, não faz nada: a simulação só sobe o nível.
 
@@ -116,13 +118,13 @@ Sinalização gravada:
 
 Evento `risco.sinalizacao.emitida`, com os dados já previstos no catálogo: `sinalizacaoId`, `regiaoId`, `nivelAtencao`, `origem`, `motivo`.
 
-O projetor hoje só trata `SinalizacaoReconhecida`. Faz parte do B2 projetar `SinalizacaoEmitida`: incluir a sinalização no panorama da região e atualizar o `nivelAtencao` dela.
+O projetor trata `SinalizacaoEmitida`: inclui a sinalização no panorama da região e põe no `nivelAtencao` o mais grave entre o atual e o emitido, sem nunca baixar.
 
 ## 5. Botão no painel
 
 Fica na Visão geral, dentro do modo bastidores. Escolhe a região e a quantidade de chuva, chama a rota do BFF e, com a resposta, recarrega o painel a cada 2 segundos até o nível da região mudar ou passarem 30 segundos (o limite de defasagem do modelo de leitura em [07-cqrs.md](../arquitetura/07-cqrs.md)).
 
-Até o B3 existir, a tela usa uma resposta falsa no formato da seção 2.
+Na tela, o bloco "Simulação de chuva" (`src/telas/visao_geral/SimulacaoChuva.tsx`) mostra o acumulado devolvido e, ao fim, se o nível mudou e em quantos segundos.
 
 ## Em aberto
 
