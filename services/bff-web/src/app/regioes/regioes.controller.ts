@@ -108,7 +108,7 @@ export class RegioesController {
   ): Promise<Response> {
     const upstream = await this.servicos.requisitar('ANALISE', 'v1/analises', request, {
       metodo: 'POST', corpo: { regiaoId, tipo: 'SITUACAO_ATUAL' },
-      timeoutMs: this.servicos.timeoutAnaliseRegional, preservarQuery: false,
+      preservarQuery: false,
     });
     return this.enviar(request, response, upstream);
   }

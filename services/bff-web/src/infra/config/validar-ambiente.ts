@@ -9,9 +9,9 @@ export interface AmbienteBff {
   ANALISE_URL: string;
   EQUIPES_URL: string;
   FROTA_URL: string;
+  MONITORAMENTO_URL: string;
   UPSTREAM_TIMEOUT_MS: number;
   ANALISE_TIMEOUT_MS: number;
-  ANALISE_SINTESE_TIMEOUT_MS: number;
 }
 
 const TEXTO_OBRIGATORIO = [
@@ -76,6 +76,7 @@ export function validarAmbiente(config: Record<string, unknown>): AmbienteBff {
     ANALISE_URL: 'http://analise:8000',
     EQUIPES_URL: 'http://equipes:3000',
     FROTA_URL: 'http://frota:3000',
+    MONITORAMENTO_URL: 'http://monitoramento:3000',
   };
   for (const [nome, padrao] of Object.entries(urls)) {
     const valor = config[nome] === undefined ? padrao : config[nome];
@@ -93,6 +94,5 @@ export function validarAmbiente(config: Record<string, unknown>): AmbienteBff {
     ...urls,
     UPSTREAM_TIMEOUT_MS: inteiroPositivo(config, 'UPSTREAM_TIMEOUT_MS', 2_000),
     ANALISE_TIMEOUT_MS: inteiroPositivo(config, 'ANALISE_TIMEOUT_MS', 120_000),
-    ANALISE_SINTESE_TIMEOUT_MS: inteiroPositivo(config, 'ANALISE_SINTESE_TIMEOUT_MS', 30_000),
   };
 }

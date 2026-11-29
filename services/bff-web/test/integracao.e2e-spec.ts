@@ -112,6 +112,47 @@ describe('BFF Web: contratos integrados com os serviços de domínio', () => {
     expect((await request(context.app.getHttpServer()).get('/web/v1/planejamento/disponibilidade?data=2026-12-01').set('Authorization', `Bearer ${agente}`)).status).toBe(403);
   });
 
+  it('repassa a simulação de chuva ao Monitoramento e devolve a resposta dele sem alterar', async () => {
+    const acumulado = { regiaoId, janela: 'H72', valorMm: 70, calculadoEm: '2026-11-29T12:00:00.000Z' };
+    fetchMock.mockImplementation(async (input: URL | RequestInfo, init?: RequestInit) => {
+      const url = String(input);
+      if (url.startsWith('http://127.0.0.1:')) return fetchReal(input, init);
+      if (url === 'http://monitoramento:3000/v1/simulacoes/chuva' && init?.method === 'POST') {
+        const corpo = JSON.parse(String(init.body));
+        if (corpo.valorMm > 300) {
+          return new Response(JSON.stringify({ type: 'https://pluvia.dev/problemas/requisicao-invalida', title: 'Requisição inválida', status: 400, detail: 'valorMm deve ser um número maior que 0 e até 300.' }), { status: 400, headers: { 'content-type': 'application/problem+json' } });
+        }
+        return new Response(JSON.stringify(acumulado), { status: 201, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response(null, { status: 404 });
+    });
+    const http = () => request(context.app.getHttpServer());
+
+    for (const perfil of ['GESTOR', 'TECNICO']) {
+      const token = await context.signToken([perfil]);
+      const resposta = await http()
+        .post('/web/v1/simulacoes/chuva')
+        .set('Authorization', `Bearer ${token}`)
+        .set('X-Request-ID', '11111111-2222-4333-8444-555555555555')
+        .send({ regiaoId, valorMm: 30 });
+      expect(resposta.status).toBe(201);
+      expect(resposta.body).toEqual(acumulado);
+    }
+    const chamada = fetchMock.mock.calls.find(([url]) => String(url) === 'http://monitoramento:3000/v1/simulacoes/chuva');
+    const [, init] = chamada as [URL, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ regiaoId, valorMm: 30 });
+    expect(new Headers(init.headers).get('x-request-id')).toBe('11111111-2222-4333-8444-555555555555');
+
+    const gestor = await context.signToken(['GESTOR']);
+    const invalida = await http().post('/web/v1/simulacoes/chuva').set('Authorization', `Bearer ${gestor}`).send({ regiaoId, valorMm: 301 });
+    expect(invalida.status).toBe(400);
+    expect(invalida.headers['content-type']).toContain('application/problem+json');
+
+    expect((await http().post('/web/v1/simulacoes/chuva').send({ regiaoId, valorMm: 30 })).status).toBe(401);
+    const agente = await context.signToken(['AGENTE']);
+    expect((await http().post('/web/v1/simulacoes/chuva').set('Authorization', `Bearer ${agente}`).send({ regiaoId, valorMm: 30 })).status).toBe(403);
+  });
+
   it('contabiliza apenas estados conhecidos como ações em andamento', async () => {
     const token = await context.signToken(['GESTOR']);
     fetchMock.mockImplementation(async (input: URL | RequestInfo) => {

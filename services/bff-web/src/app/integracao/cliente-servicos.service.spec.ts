@@ -9,7 +9,6 @@ const ambiente = {
   ANALISE_URL: 'http://analise:8000',
   UPSTREAM_TIMEOUT_MS: 2_000,
   ANALISE_TIMEOUT_MS: 120_000,
-  ANALISE_SINTESE_TIMEOUT_MS: 30_000,
 };
 
 function request(headers: Record<string, string> = {}, originalUrl = '/web/v1/acoes?estado=PENDENTE'): Request {

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
 
-export type ServicoInterno = 'TERRITORIO' | 'OPERACOES' | 'RISCO' | 'ANALISE' | 'EQUIPES' | 'FROTA';
+export type ServicoInterno = 'TERRITORIO' | 'OPERACOES' | 'RISCO' | 'ANALISE' | 'EQUIPES' | 'FROTA' | 'MONITORAMENTO';
 
 export interface RespostaInterna {
   status: number;
@@ -34,7 +34,6 @@ export class ClienteServicosService {
   private readonly urls: Record<ServicoInterno, string>;
   private readonly timeoutPadrao: number;
   private readonly timeoutAnalise: number;
-  readonly timeoutAnaliseRegional: number;
 
   constructor(config: ConfigService) {
     this.urls = {
@@ -44,13 +43,10 @@ export class ClienteServicosService {
       ANALISE: config.getOrThrow<string>('ANALISE_URL'),
       EQUIPES: config.getOrThrow<string>('EQUIPES_URL'),
       FROTA: config.getOrThrow<string>('FROTA_URL'),
+      MONITORAMENTO: config.getOrThrow<string>('MONITORAMENTO_URL'),
     };
     this.timeoutPadrao = config.getOrThrow<number>('UPSTREAM_TIMEOUT_MS');
     this.timeoutAnalise = config.getOrThrow<number>('ANALISE_TIMEOUT_MS');
-    this.timeoutAnaliseRegional = config.get<number>(
-      'ANALISE_SINTESE_TIMEOUT_MS',
-      this.timeoutAnalise,
-    );
   }
 
   url(servico: ServicoInterno): string {
