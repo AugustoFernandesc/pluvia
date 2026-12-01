@@ -92,6 +92,45 @@ paths:
         '429': { $ref: '#/components/responses/LimiteExcedido' }
         '503': { $ref: '#/components/responses/Indisponivel' }
 
+  /publico/consultas:
+    post:
+      tags: [Publico]
+      operationId: perguntarAoAssistente
+      summary: Pergunta da comunidade ao assistente (RAG e tools da Análise)
+      description: |
+        Mesmo pipeline do painel web, com resposta reduzida para o app: só o texto e os nomes
+        das fontes, sem trechos, similaridade nem latência. modoReduzido indica o fallback
+        da Análise, quando o modelo está indisponível e a resposta vem dos trechos da base.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pergunta]
+              properties:
+                pergunta: { type: string, minLength: 5, maxLength: 300 }
+      responses:
+        '200':
+          description: Resposta do assistente
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resposta, fontes, modoReduzido]
+                properties:
+                  resposta: { type: string }
+                  fontes: { type: array, items: { type: string }, example: [Chuva e clima em Lavras/MG, Previsão do tempo] }
+                  modoReduzido: { type: boolean }
+        '400':
+          description: Pergunta com menos de 5 ou mais de 300 caracteres
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '429': { $ref: '#/components/responses/LimiteExcedido' }
+        '503': { $ref: '#/components/responses/Indisponivel' }
+
   /minhas-acoes:
     get:
       tags: [Agente]
@@ -361,6 +400,7 @@ components:
         titulo: { type: string, example: Limpeza de drenagem · Centro }
         quando: { type: string, example: '20/10, manhã' }
         estado: { type: string, enum: [CONFIRMADA, EM_EXECUCAO, CONCLUIDA, CANCELADA] }
+        resultado: { type: string, nullable: true, description: Relato registrado na conclusão }
         _links:
           type: object
           required: [self]
