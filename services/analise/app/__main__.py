@@ -11,7 +11,12 @@ from pathlib import Path
 
 import uvicorn
 
-from app.analises import FontesPluvia, ServicoAnalises, ler_config_fontes
+from app.analises import (
+    FontesPluvia,
+    ServicoAnalises,
+    criar_ferramentas_de_consulta,
+    ler_config_fontes,
+)
 from app.api import Servicos
 from app.base_conhecimento import RecuperadorPluvia, RepositorioConhecimento
 from app.config import validar_ambiente
@@ -39,7 +44,13 @@ def main() -> None:
     recuperador = RecuperadorPluvia(repositorio=repositorio, llm=llm, k=config.RAG_TRECHOS)
     servicos = Servicos(
         llm=llm,
-        consultas=ServicoConsultas(llm, recuperador, config.CACHE_TTL_S, config.CACHE_TAMANHO),
+        consultas=ServicoConsultas(
+            llm,
+            recuperador,
+            config.CACHE_TTL_S,
+            config.CACHE_TAMANHO,
+            criar_ferramentas_de_consulta(FontesPluvia(fontes)),
+        ),
         repositorio=repositorio,
         ingestor=Ingestor(repositorio, llm),
         analises=ServicoAnalises(
