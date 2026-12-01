@@ -11,6 +11,8 @@ import { TechnicalController } from '@app/technical/technical.controller';
 import { ClienteServicosService } from '@app/integracao/cliente-servicos.service';
 import { RegioesPublicasController } from '@app/publico/regioes-publicas.controller';
 import { ResumoPublicoController } from '@app/publico/resumo-publico.controller';
+import { ConsultasPublicasController } from '@app/publico/consultas-publicas.controller';
+import { AgenteController } from '@app/agente/agente.controller';
 
 import { GlobalModule } from './global.module';
 
@@ -22,6 +24,8 @@ import { GlobalModule } from './global.module';
     TechnicalController,
     RegioesPublicasController,
     ResumoPublicoController,
+    ConsultasPublicasController,
+    AgenteController,
   ],
   providers: [
     JwtVerifierService,

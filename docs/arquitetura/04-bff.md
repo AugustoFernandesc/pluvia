@@ -48,12 +48,17 @@ Essas diferenças não são cosméticas. Elas mudam **quais dados** vão na resp
 | `GET /publico/regioes/localizar?lat=&lng=` | Território | Não |
 | `GET /publico/regioes?municipio=` | Território, nomes e identificadores sem geometria | Não |
 | `GET /publico/regioes/{id}/resumo` | Risco | Não |
+| `POST /publico/consultas` | Análise (RAG e tools), devolvendo só a resposta e o nome das fontes | Não |
 | `GET /minhas-acoes` | Operações, Território (nome da região) | Agente |
 | `GET /acoes/{id}`, `POST /acoes/{id}/inicio`, `POST /acoes/{id}/conclusao` | Operações | Agente |
 | `POST /ocorrencias` | Território | Agente |
 | `GET /notificacoes`, `POST /notificacoes/{id}/leitura` | Notificações | Agente |
 
 **Perfis aceitos:** `AGENTE` nas rotas autenticadas; anônimo nas rotas `/publico`.
+
+**Equipe do agente:** o token do app traz a claim `equipe_id`, que vem do atributo de mesmo nome do usuário no Keycloak, por um mapper do cliente `pluvia-mobile`. O BFF Mobile filtra `/minhas-acoes` por essa equipe e, em `/acoes/{id}` e nas transições, responde `403` quando a ação é de outra equipe, sem repassar a chamada a Operações. Um agente sem `equipe_id` também recebe `403`.
+
+**Parte 4, no app:** a aba **Equipe** faz login com Authorization Code e PKCE `S256` (cliente público, sem segredo), lista as ações da semana e executa **Iniciar** e **Concluir**. O relato da conclusão aparece no detalhe da ação do painel web. A aba **Pergunte** usa `POST /publico/consultas`.
 
 ## Respostas de autenticação
 

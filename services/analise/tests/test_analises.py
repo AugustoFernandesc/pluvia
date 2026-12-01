@@ -12,7 +12,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from app.analises import ConfigFontes, FontesPluvia, ServicoAnalises, criar_ferramentas, ler_config_fontes
+from app.analises import (
+    ConfigFontes,
+    FontesPluvia,
+    ServicoAnalises,
+    criar_ferramentas,
+    criar_ferramentas_de_consulta,
+    ler_config_fontes,
+)
 from app.config_llm import ler_config_llm
 from app.llm import ClienteLLM
 from tests.test_resiliencia_llm import OLLAMA_FORA_DO_AR
@@ -56,11 +63,26 @@ PANORAMAS = {
 }
 
 
+PREVISAO = {
+    "municipio": "Lavras",
+    "fonte": "Open-Meteo",
+    "dias": [{"data": "2026-11-29", "chuvaMm": 13.2, "probabilidadePct": 100}],
+    "consultadaEm": "2026-11-29T12:00:00Z",
+}
+CHUVA_72H = {CENTRO: 62.0}
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         partes = self.path.strip("/").split("/")
         corpo = None
-        if partes[:2] == ["v1", "regioes"] and len(partes) == 3:
+        if partes == ["v1", "previsao"]:
+            corpo = PREVISAO
+        elif partes[:2] == ["v1", "regioes?tamanho=100"]:
+            corpo = {"itens": list(REGIOES.values())}
+        elif partes[:2] == ["v1", "regioes"] and len(partes) == 4 and partes[3] == "chuva":
+            corpo = {"regiaoId": partes[2], "janela": "H72", "valorMm": CHUVA_72H.get(partes[2], 0)}
+        elif partes[:2] == ["v1", "regioes"] and len(partes) == 3:
             corpo = REGIOES.get(partes[2])
         elif partes[:2] == ["v1", "panoramas"] and len(partes) == 3:
             corpo = PANORAMAS.get(partes[2])
@@ -96,7 +118,7 @@ def servidor() -> Iterator[str]:
 
 
 def ferramentas(territorio: str, risco: str) -> dict:
-    fontes = FontesPluvia(ConfigFontes(territorio, risco, 2))
+    fontes = FontesPluvia(ConfigFontes(territorio, risco, 2, territorio))
     return {f.name: f for f in criar_ferramentas(fontes)}
 
 
@@ -138,7 +160,7 @@ async def test_panorama_inexistente_devolve_dado_indisponivel(servidor: str):
 
 def servico(territorio: str, risco: str) -> ServicoAnalises:
     llm = ClienteLLM(ler_config_llm(OLLAMA_FORA_DO_AR))
-    return ServicoAnalises(llm, FontesPluvia(ConfigFontes(territorio, risco, 2)), 60, 10)
+    return ServicoAnalises(llm, FontesPluvia(ConfigFontes(territorio, risco, 2, territorio)), 60, 10)
 
 
 async def test_sem_modelo_a_sintese_vem_por_regra_com_regiao_e_nivel(servidor: str):
@@ -163,7 +185,7 @@ async def test_sem_modelo_e_sem_risco_a_sintese_diz_que_o_nivel_esta_indisponive
 
 
 def test_config_das_fontes_nomeia_as_variaveis_ausentes():
-    with pytest.raises(ValueError, match="TERRITORIO_URL, RISCO_URL, FONTES_TIMEOUT_S"):
+    with pytest.raises(ValueError, match="TERRITORIO_URL, RISCO_URL, FONTES_TIMEOUT_S, MONITORAMENTO_URL"):
         ler_config_fontes({})
 
 
@@ -174,3 +196,30 @@ async def test_fallback_nao_entra_no_cache(servidor: str):
     segunda = await analises.analisar(CENTRO, "SITUACAO_ATUAL")
 
     assert segunda.origem == "FALLBACK"
+
+
+def ferramentas_de_consulta(url: str) -> dict:
+    fontes = FontesPluvia(ConfigFontes(url, url, 2, url))
+    return {f.name: f for f in criar_ferramentas_de_consulta(fontes)}
+
+
+async def test_previsao_vem_do_monitoramento(servidor: str):
+    previsao = json.loads(await ferramentas_de_consulta(servidor)["consultar_previsao_chuva"].ainvoke({}))
+
+    assert previsao["dias"][0] == {"data": "2026-11-29", "chuvaMm": 13.2, "probabilidadePct": 100}
+
+
+async def test_situacao_junta_nivel_e_chuva_de_cada_regiao(servidor: str):
+    situacao = json.loads(await ferramentas_de_consulta(servidor)["consultar_situacao_regioes"].ainvoke({}))
+
+    por_nome = {r["regiao"]: r for r in situacao["regioes"]}
+    assert por_nome["Centro"] == {
+        "regiao": "Centro", "nivelAtencao": "ALERTA", "sinalizacoesAbertas": 2, "chuvaUltimas72hMm": 62.0,
+    }
+    assert por_nome["Zona Oeste"]["nivelAtencao"] == "dado indisponível"
+
+
+async def test_previsao_com_monitoramento_fora_do_ar_devolve_dado_indisponivel():
+    previsao = json.loads(await ferramentas_de_consulta(FORA_DO_AR)["consultar_previsao_chuva"].ainvoke({}))
+
+    assert previsao["erro"] == "dado indisponível"

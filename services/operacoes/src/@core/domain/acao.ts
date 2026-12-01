@@ -48,6 +48,9 @@ export interface Acao {
   recursoId: string | null;
   motivoRejeicao: string | null;
   motivoCancelamento: string | null;
+  /** Relato do agente ao concluir a execução em campo. */
+  resultado: string | null;
+  observacoes: string | null;
   criadaEm: string;
   atualizadaEm: string;
 }
@@ -122,6 +125,45 @@ export function lerNovaAcao(corpo: unknown): NovaAcao | string[] {
   };
 }
 
+export interface Conclusao {
+  resultado: string;
+  observacoes: string | null;
+}
+
+/** Valida o corpo de POST /v1/acoes/{id}/conclusao (Conclusao em operacoes.yaml). */
+export function lerConclusao(corpo: unknown): Conclusao | string[] {
+  const c = (typeof corpo === 'object' && corpo !== null ? corpo : {}) as Record<string, unknown>;
+  const erros: string[] = [];
+  const resultado = typeof c.resultado === 'string' ? c.resultado.trim() : '';
+  if (resultado.length < 10 || resultado.length > 1000) erros.push('resultado deve ter entre 10 e 1000 caracteres.');
+  if (c.observacoes != null && (typeof c.observacoes !== 'string' || c.observacoes.length > 1000)) {
+    erros.push('observacoes deve ser texto de até 1000 caracteres.');
+  }
+  if (erros.length > 0) return erros;
+  const observacoes = typeof c.observacoes === 'string' && c.observacoes.trim() !== '' ? c.observacoes.trim() : null;
+  return { resultado, observacoes };
+}
+
+/** A equipe chegou ao local: só uma ação CONFIRMADA pode começar. */
+export function iniciarExecucao(acao: Acao, agora: Date): void {
+  if (acao.estado !== 'CONFIRMADA') {
+    throw new TransicaoInvalida(`Só ação CONFIRMADA pode ser iniciada; esta está ${acao.estado}.`);
+  }
+  acao.estado = 'EM_EXECUCAO';
+  acao.atualizadaEm = agora.toISOString();
+}
+
+/** A equipe terminou o trabalho: só uma ação EM_EXECUCAO pode ser concluída. */
+export function concluirExecucao(acao: Acao, conclusao: Conclusao, agora: Date): void {
+  if (acao.estado !== 'EM_EXECUCAO') {
+    throw new TransicaoInvalida(`Só ação EM_EXECUCAO pode ser concluída; esta está ${acao.estado}.`);
+  }
+  acao.estado = 'CONCLUIDA';
+  acao.resultado = conclusao.resultado;
+  acao.observacoes = conclusao.observacoes;
+  acao.atualizadaEm = agora.toISOString();
+}
+
 /** Hoje no fuso de Lavras/MG, como AAAA-MM-DD. */
 export function hojeEmLavras(agora = new Date()): string {
   return new Date(agora.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -139,7 +181,11 @@ export function linksDaAcao(acao: Acao): Record<string, Link> {
     saga: { href: `${self}/saga` },
   };
   if (acao.estado === 'CONFIRMADA') {
+    links.iniciar = { href: `${self}/inicio`, method: 'POST', title: 'Registrar o início em campo' };
     links.cancelar = { href: `${self}/cancelamento`, method: 'POST', title: 'Cancelar a ação confirmada' };
+  }
+  if (acao.estado === 'EM_EXECUCAO') {
+    links.concluir = { href: `${self}/conclusao`, method: 'POST', title: 'Concluir com o resultado em campo' };
   }
   return links;
 }

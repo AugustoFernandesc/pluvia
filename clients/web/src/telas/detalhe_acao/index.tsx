@@ -16,6 +16,8 @@ interface Detalhe extends Acao {
     categoriaRecurso: string;
     sinalizacaoId: string | null;
     motivoCancelamento: string | null;
+    resultado: string | null;
+    observacoes: string | null;
 }
 interface Passo {
     mensagem: string;
@@ -136,11 +138,20 @@ export default function DetalheAcao() {
                                 <Typography>
                                     {legivel(a.motivoCancelamento ?? 'A ação foi cancelada.')}
                                 </Typography>
-                            ) : (
+                            ) : a.estado === 'EM_EXECUCAO' ? (
                                 <Typography>
-                                    Estado atual:{' '}
-                                    {a.estado === 'CONCLUIDA' ? 'concluída' : 'em andamento'}.
+                                    {equipe ?? 'A equipe'} registrou pelo app o início do trabalho no local.
                                 </Typography>
+                            ) : (
+                                <Stack spacing={0.5}>
+                                    <Typography>Concluída pela equipe em campo, pelo app.</Typography>
+                                    {a.resultado && (
+                                        <Typography color="text.secondary">Relato: {a.resultado}</Typography>
+                                    )}
+                                    {a.observacoes && (
+                                        <Typography color="text.secondary">Observações: {a.observacoes}</Typography>
+                                    )}
+                                </Stack>
                             )}
                             {disponibilidade.erro && (
                                 <Alert severity="warning">

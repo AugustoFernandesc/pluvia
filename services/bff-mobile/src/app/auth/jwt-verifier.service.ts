@@ -10,6 +10,8 @@ import jwt, { JwtPayload } from 'jsonwebtoken';
 export interface PrincipalJwt {
   sub: string;
   roles: string[];
+  /** Field team of an AGENTE, from the `equipe_id` claim (Keycloak user attribute). */
+  equipeId: string | null;
 }
 
 interface SigningJwk extends JsonWebKey {
@@ -89,7 +91,8 @@ export class JwtVerifierService {
       ? rolesValue.filter((role: unknown): role is string => typeof role === 'string')
       : [];
 
-    return { sub: payload.sub as string, roles };
+    const equipeId = typeof payload.equipe_id === 'string' && payload.equipe_id !== '' ? payload.equipe_id : null;
+    return { sub: payload.sub as string, roles, equipeId };
   }
 
   private async getPublicKey(kid: string): Promise<string> {

@@ -37,6 +37,8 @@ export const REPOSITORIO_LEITURAS = Symbol('RepositorioLeituras');
 export interface RepositorioLeituras {
   /** Grava a leitura e devolve a soma da região nas 72 horas até `medidaEm`. */
   gravarESomar(leitura: LeituraChuva): Promise<number>;
+  /** Soma da região nas 72 horas até `ate`; 0 sem leituras. */
+  somarRegiao(regiaoId: string, ate: Date): Promise<number>;
   /** Soma das 72 horas até `ate` de cada região com leitura nessa janela. */
   somarPorRegiao(ate: Date): Promise<SomaPorRegiao[]>;
 }

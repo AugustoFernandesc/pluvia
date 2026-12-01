@@ -35,6 +35,12 @@ from langchain_core.tools import BaseTool, tool
 from app.llm import ClienteLLM, LLMIndisponivel
 
 INDISPONIVEL = "dado indisponível"
+ROTULOS_NIVEL = {
+    "NORMAL": "Normal",
+    "OBSERVACAO": "Observação",
+    "ATENCAO": "Atenção",
+    "ALTA_ATENCAO": "Alta atenção",
+}
 
 
 @dataclass(frozen=True)
@@ -42,11 +48,12 @@ class ConfigFontes:
     TERRITORIO_URL: str
     RISCO_URL: str
     FONTES_TIMEOUT_S: float
+    MONITORAMENTO_URL: str
 
 
 def ler_config_fontes(config: Mapping[str, str]) -> ConfigFontes:
     """Falha nomeando todas as variáveis ausentes ou inválidas de uma vez."""
-    nomes = ("TERRITORIO_URL", "RISCO_URL", "FONTES_TIMEOUT_S")
+    nomes = ("TERRITORIO_URL", "RISCO_URL", "FONTES_TIMEOUT_S", "MONITORAMENTO_URL")
     ausentes = [n for n in nomes if not config.get(n)]
     if ausentes:
         raise ValueError(f"Variáveis de ambiente ausentes: {', '.join(ausentes)}")
@@ -54,7 +61,12 @@ def ler_config_fontes(config: Mapping[str, str]) -> ConfigFontes:
         timeout = float(config["FONTES_TIMEOUT_S"])
     except ValueError as erro:
         raise ValueError("Variáveis de ambiente inválidas: FONTES_TIMEOUT_S") from erro
-    return ConfigFontes(config["TERRITORIO_URL"].rstrip("/"), config["RISCO_URL"].rstrip("/"), timeout)
+    return ConfigFontes(
+        config["TERRITORIO_URL"].rstrip("/"),
+        config["RISCO_URL"].rstrip("/"),
+        timeout,
+        config["MONITORAMENTO_URL"].rstrip("/"),
+    )
 
 
 class FontesPluvia:
@@ -91,6 +103,30 @@ class FontesPluvia:
             "atualizadoEm": corpo.get("atualizadoEm"),
         }
 
+    async def previsao(self) -> dict[str, Any]:
+        return await self._get(f"{self._config.MONITORAMENTO_URL}/v1/previsao")
+
+    async def situacao_das_regioes(self) -> dict[str, Any]:
+        """Nível de atenção, sinalizações abertas e chuva das últimas 72 h de cada região."""
+        corpo = await self._get(f"{self._config.TERRITORIO_URL}/v1/regioes?tamanho=100")
+        if "erro" in corpo:
+            return corpo
+        regioes = []
+        for item in corpo.get("itens", []):
+            if "id" not in item:
+                continue
+            risco = await self.risco(item["id"])
+            chuva = await self._get(f"{self._config.MONITORAMENTO_URL}/v1/regioes/{item['id']}/chuva")
+            regioes.append({
+                "regiao": item.get("nome"),
+                "nivelAtencao": ROTULOS_NIVEL.get(risco.get("nivelAtencao"), risco.get("nivelAtencao", INDISPONIVEL)),
+                "sinalizacoesAbertas": risco.get("sinalizacoesAbertas", INDISPONIVEL),
+                "chuvaUltimas72hMm": chuva.get("valorMm", INDISPONIVEL),
+            })
+        regioes.sort(key=lambda r: r["chuvaUltimas72hMm"] if isinstance(r["chuvaUltimas72hMm"], (int, float)) else -1,
+                     reverse=True)
+        return {"regioes": regioes, "ordem": "da maior para a menor chuva nas últimas 72 horas"}
+
     async def _get(self, url: str) -> dict[str, Any]:
         try:
             async with httpx.AsyncClient(timeout=self._config.FONTES_TIMEOUT_S) as cliente:
@@ -121,6 +157,26 @@ def criar_ferramentas(fontes: FontesPluvia) -> list[BaseTool]:
         return json.dumps(await fontes.risco(regiao_id), ensure_ascii=False)
 
     return [consultar_regiao, consultar_risco]
+
+
+def criar_ferramentas_de_consulta(fontes: FontesPluvia) -> list[BaseTool]:
+    """Tools do assistente: dados ao vivo que a base de conhecimento não tem."""
+
+    @tool
+    async def consultar_previsao_chuva() -> str:
+        """Consulta a previsão de chuva de Lavras/MG para hoje e os próximos dias:
+        chuva prevista em mm e probabilidade de chuva. Use para perguntas como
+        'vai chover hoje?', 'quanto vai chover amanhã?' ou sobre o tempo."""
+        return json.dumps(await fontes.previsao(), ensure_ascii=False)
+
+    @tool
+    async def consultar_situacao_regioes() -> str:
+        """Consulta a situação atual de todas as regiões de Lavras/MG: nível de
+        atenção, sinalizações abertas e chuva acumulada nas últimas 72 horas. Use
+        para perguntas sobre como está uma região, onde há risco ou quanto choveu."""
+        return json.dumps(await fontes.situacao_das_regioes(), ensure_ascii=False)
+
+    return [consultar_previsao_chuva, consultar_situacao_regioes]
 
 
 TIPOS = {

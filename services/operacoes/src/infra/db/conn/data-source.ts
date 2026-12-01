@@ -2,6 +2,7 @@ import { DataSourceOptions } from 'typeorm';
 
 import { Ambiente } from '@infra/config/validar-ambiente';
 import { CriaAcoesESagas1764200000000 } from '@infra/db/migrations/1764200000000-CriaAcoesESagas';
+import { RegistraConclusao1764300000000 } from '@infra/db/migrations/1764300000000-RegistraConclusao';
 
 export function criarOpcoesDoBanco(
   ambiente: Pick<
@@ -24,6 +25,6 @@ export function criarOpcoesDoBanco(
     migrationsRun: true,
     // Os repositórios usam SQL direto, sem entidades mapeadas.
     entities: [],
-    migrations: [CriaAcoesESagas1764200000000],
+    migrations: [CriaAcoesESagas1764200000000, RegistraConclusao1764300000000],
   };
 }

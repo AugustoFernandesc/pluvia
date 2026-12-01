@@ -521,6 +521,22 @@
       "arguments": {}
     },
     {
+      "source": "pluvia.eventos",
+      "vhost": "pluvia",
+      "destination": "notificacoes.eventos",
+      "destination_type": "queue",
+      "routing_key": "operacoes.acao.iniciada",
+      "arguments": {}
+    },
+    {
+      "source": "pluvia.eventos",
+      "vhost": "pluvia",
+      "destination": "notificacoes.eventos",
+      "destination_type": "queue",
+      "routing_key": "operacoes.acao.concluida",
+      "arguments": {}
+    },
+    {
       "source": "pluvia.comandos",
       "vhost": "pluvia",
       "destination": "equipes.comandos",

@@ -12,6 +12,13 @@ services:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: "5672"
       RABBITMQ_VHOST: pluvia
+      PREVISAO_URL: https://api.open-meteo.com/v1/forecast
+      PREVISAO_MUNICIPIO: Lavras
+      PREVISAO_FUSO: America/Sao_Paulo
+      PREVISAO_LATITUDE: "-21.245"
+      PREVISAO_LONGITUDE: "-45.000"
+      PREVISAO_TIMEOUT_MS: "3000"
+      PREVISAO_CACHE_S: "900"
     depends_on:
       monitoramento-db:
         condition: service_healthy

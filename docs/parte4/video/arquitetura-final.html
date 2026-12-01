@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Pluvia · Arquitetura final</title>
+<style>html,body{margin:0;height:100%;background:#f3f5f8}body{display:flex;align-items:center;justify-content:center}
+svg{width:100vw;height:100vh}</style></head>
+<body><svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="s-0f8a8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f8a8a"/></marker><marker id="s-1f5fae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fae"/></marker><marker id="s-5b6b80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6b80"/></marker><marker id="s-7a4fc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a4fc4"/></marker><marker id="s-e5782a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e5782a"/></marker></defs>
+<style>
+ .t { font: 600 15px 'IBM Plex Sans','Segoe UI',sans-serif; }
+ .s { font: 400 12px 'IBM Plex Sans','Segoe UI',sans-serif; }
+ .d { font: 600 12.5px 'IBM Plex Sans','Segoe UI',sans-serif; fill: #0e2a4f; }
+ .ds { font: 400 10.5px 'IBM Plex Sans','Segoe UI',sans-serif; fill: #5b6b80; }
+ .r { font: 600 11.5px 'IBM Plex Sans','Segoe UI',sans-serif; }
+ .tag { font: 700 11px 'IBM Plex Sans','Segoe UI',sans-serif; fill: #fff; }
+ .cam { font: 700 11px 'IBM Plex Sans','Segoe UI',sans-serif; fill: #5b6b80; letter-spacing: 1px; }
+</style>
+<text x="40" y="44" style="font:700 30px 'IBM Plex Sans','Segoe UI',sans-serif" fill="#0e2a4f">Pluvia</text>
+<text x="150" y="44" style="font:500 17px 'IBM Plex Sans','Segoe UI',sans-serif" fill="#5b6b80">arquitetura final · Parte 4</text>
+<rect x="895.0" y="60" width="210" height="54" rx="10" fill="#fff" stroke="#1f5fae" stroke-width="2"/>
+<text x="1000" y="83.0" text-anchor="middle" class="t" fill="#0e2a4f">Painel Web</text>
+<text x="1000" y="101.0" text-anchor="middle" class="s" fill="#5b6b80">React · gestor e técnico</text>
+<rect x="295.0" y="60" width="210" height="54" rx="10" fill="#fff" stroke="#0f8a8a" stroke-width="2"/>
+<text x="400" y="83.0" text-anchor="middle" class="t" fill="#0e2a4f">App Mobile</text>
+<text x="400" y="101.0" text-anchor="middle" class="s" fill="#5b6b80">comunidade + agente de campo</text>
+<rect x="575.0" y="150" width="250" height="56" rx="10" fill="#0e2a4f" stroke="#0e2a4f" stroke-width="1.5"/>
+<text x="700" y="174.0" text-anchor="middle" class="t" fill="#fff">Kong · API Gateway</text>
+<text x="700" y="192.0" text-anchor="middle" class="s" fill="#bcd0ea">rotas · JWT · rate limit · CORS</text>
+<rect x="1080.0" y="150" width="200" height="56" rx="10" fill="#eaf1fa" stroke="#1f5fae" stroke-width="1.5"/>
+<text x="1180" y="174.0" text-anchor="middle" class="t" fill="#0e2a4f">Keycloak</text>
+<text x="1180" y="192.0" text-anchor="middle" class="s" fill="#5b6b80">OIDC · emite o JWT</text>
+<rect x="900.0" y="245" width="200" height="54" rx="10" fill="#0e2a4f" stroke="#0e2a4f" stroke-width="1.5"/>
+<text x="1000" y="268.0" text-anchor="middle" class="t" fill="#fff">BFF Web</text>
+<text x="1000" y="286.0" text-anchor="middle" class="s" fill="#bcd0ea">dados técnicos completos</text>
+<rect x="300.0" y="245" width="200" height="54" rx="10" fill="#0e2a4f" stroke="#0e2a4f" stroke-width="1.5"/>
+<text x="400" y="268.0" text-anchor="middle" class="t" fill="#fff">BFF Mobile</text>
+<text x="400" y="286.0" text-anchor="middle" class="s" fill="#bcd0ea">resumo, IA e ações da equipe</text>
+<path d="M1000,114 V132 H740 V146" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M400,114 V132 H660 V146" fill="none" stroke="#0f8a8a" stroke-width="2" marker-end="url(#s-0f8a8a)"/>
+<path d="M825,178 H1076" fill="none" stroke="#5b6b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-5b6b80)"/>
+<path d="M740,206 V226 H1000 V241" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M660,206 V226 H400 V241" fill="none" stroke="#0f8a8a" stroke-width="2" marker-end="url(#s-0f8a8a)"/>
+<rect x="923.9" y="108" width="62.199999999999996" height="20" rx="10" fill="#fff" stroke="#1f5fae"/>
+<text x="955" y="122" text-anchor="middle" class="r" fill="#1f5fae">/web/v1</text>
+<rect x="404.0" y="108" width="82.0" height="20" rx="10" fill="#fff" stroke="#0f8a8a"/>
+<text x="445" y="122" text-anchor="middle" class="r" fill="#0f8a8a">/mobile/v1</text>
+<path d="M1000,299 V330" fill="none" stroke="#1f5fae" stroke-width="2"/>
+<path d="M140,330 H1286" fill="none" stroke="#1f5fae" stroke-width="2"/>
+<path d="M140,330 V416" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M331,330 V416" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M522,330 V416" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M713,330 V416" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M904,330 V416" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M1095,330 V416" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M1286,330 V416" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<path d="M400,299 V350" fill="none" stroke="#0f8a8a" stroke-width="2"/>
+<path d="M170,350 H934" fill="none" stroke="#0f8a8a" stroke-width="2"/>
+<path d="M170,350 V416" fill="none" stroke="#0f8a8a" stroke-width="2" marker-end="url(#s-0f8a8a)"/>
+<path d="M552,350 V416" fill="none" stroke="#0f8a8a" stroke-width="2" marker-end="url(#s-0f8a8a)"/>
+<path d="M743,350 V416" fill="none" stroke="#0f8a8a" stroke-width="2" marker-end="url(#s-0f8a8a)"/>
+<path d="M934,350 V416" fill="none" stroke="#0f8a8a" stroke-width="2" marker-end="url(#s-0f8a8a)"/>
+<path d="M663,420 V384 H90" fill="none" stroke="#7a4fc4" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M90,384 V416" fill="none" stroke="#7a4fc4" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-7a4fc4)"/>
+<path d="M281,384 V416" fill="none" stroke="#7a4fc4" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-7a4fc4)"/>
+<path d="M472,384 V416" fill="none" stroke="#7a4fc4" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-7a4fc4)"/>
+<rect x="1275.8" y="318" width="108.39999999999999" height="20" rx="10" fill="#fff" stroke="#1f5fae"/>
+<text x="1330" y="332" text-anchor="middle" class="r" fill="#1f5fae">REST · BFF Web</text>
+<rect x="180.9" y="324" width="128.2" height="20" rx="10" fill="#fff" stroke="#0f8a8a"/>
+<text x="245" y="338" text-anchor="middle" class="r" fill="#0f8a8a">REST · BFF Mobile</text>
+<rect x="469.5" y="372" width="181.0" height="20" rx="10" fill="#fff" stroke="#7a4fc4"/>
+<text x="560" y="386" text-anchor="middle" class="r" fill="#7a4fc4">tools do LangChain (HTTP)</text>
+<rect x="30" y="398" width="1540" height="215" rx="14" fill="none" stroke="#c9d3e0" stroke-dasharray="4 4"/>
+<text x="200" y="607" class="cam">MICROSSERVIÇOS · UM BANCO POR SERVIÇO</text>
+<rect x="46.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#c9d3e0" stroke-width="1.5"/>
+<text x="130" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Território</text>
+<text x="130" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">regiões · contornos</text>
+<path d="M130,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M71.0,542 v44 a59.0,7 0 0 0 118,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="130" cy="542" rx="59.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="130" y="568" text-anchor="middle" class="d">PostGIS</text>
+<rect x="237.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#c9d3e0" stroke-width="1.5"/>
+<text x="321" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Monitoramento</text>
+<text x="321" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">chuva · previsão</text>
+<path d="M321,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M262.0,542 v44 a59.0,7 0 0 0 118,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="321" cy="542" rx="59.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="321" y="568" text-anchor="middle" class="d">TimescaleDB</text>
+<rect x="428.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#2e9e6a" stroke-width="2.4"/>
+<text x="512" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Risco</text>
+<text x="512" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">sinalizações · panorama</text>
+<rect x="546.0" y="410" width="44" height="20" rx="10" fill="#2e9e6a"/>
+<text x="568.0" y="424" text-anchor="middle" class="tag">CQRS</text>
+<path d="M472,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M435.0,542 v44 a37.0,7 0 0 0 74,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="472" cy="542" rx="37.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="472" y="568" text-anchor="middle" class="d">escrita</text>
+<text x="472" y="583" text-anchor="middle" class="ds">+ outbox</text>
+<path d="M552,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M515.0,542 v44 a37.0,7 0 0 0 74,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="552" cy="542" rx="37.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="552" y="568" text-anchor="middle" class="d">leitura</text>
+<text x="552" y="583" text-anchor="middle" class="ds">panorama</text>
+<rect x="619.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#7a4fc4" stroke-width="2.4"/>
+<text x="703" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Análise</text>
+<text x="703" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">FastAPI · LangChain</text>
+<rect x="702.0" y="410" width="79" height="20" rx="10" fill="#7a4fc4"/>
+<text x="741.5" y="424" text-anchor="middle" class="tag">RAG · LLM</text>
+<path d="M663,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M626.0,542 v44 a37.0,7 0 0 0 74,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="663" cy="542" rx="37.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="663" y="568" text-anchor="middle" class="d">pgvector</text>
+<path d="M743,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M706.0,542 v44 a37.0,7 0 0 0 74,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="743" cy="542" rx="37.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="743" y="568" text-anchor="middle" class="d">Ollama</text>
+<text x="743" y="583" text-anchor="middle" class="ds">qwen2.5:3b</text>
+<rect x="810.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#e5782a" stroke-width="2.4"/>
+<text x="894" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Operações</text>
+<text x="894" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">orquestrador da SAGA</text>
+<rect x="928.0" y="410" width="44" height="20" rx="10" fill="#e5782a"/>
+<text x="950.0" y="424" text-anchor="middle" class="tag">SAGA</text>
+<path d="M894,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M835.0,542 v44 a59.0,7 0 0 0 118,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="894" cy="542" rx="59.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="894" y="568" text-anchor="middle" class="d">Postgres</text>
+<text x="894" y="583" text-anchor="middle" class="ds">+ outbox</text>
+<rect x="1001.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#e5782a" stroke-width="2.4"/>
+<text x="1085" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Equipes</text>
+<text x="1085" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">reservas por turno</text>
+<rect x="1119.0" y="410" width="44" height="20" rx="10" fill="#e5782a"/>
+<text x="1141.0" y="424" text-anchor="middle" class="tag">SAGA</text>
+<path d="M1085,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M1026.0,542 v44 a59.0,7 0 0 0 118,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="1085" cy="542" rx="59.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="1085" y="568" text-anchor="middle" class="d">Postgres</text>
+<rect x="1192.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#e5782a" stroke-width="2.4"/>
+<text x="1276" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Frota</text>
+<text x="1276" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">veículos · equipamentos</text>
+<rect x="1310.0" y="410" width="44" height="20" rx="10" fill="#e5782a"/>
+<text x="1332.0" y="424" text-anchor="middle" class="tag">SAGA</text>
+<path d="M1276,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M1217.0,542 v44 a59.0,7 0 0 0 118,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="1276" cy="542" rx="59.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="1276" y="568" text-anchor="middle" class="d">Postgres</text>
+<rect x="1383.0" y="420" width="168" height="66" rx="10" fill="#fff" stroke="#c9d3e0" stroke-width="1.5"/>
+<text x="1467" y="449.0" text-anchor="middle" class="t" fill="#0e2a4f">Notificações</text>
+<text x="1467" y="467.0" text-anchor="middle" class="s" fill="#5b6b80">alertas internos</text>
+<path d="M1467,486 V535" fill="none" stroke="#5b6b80" stroke-width="1.3"/>
+<path d="M1408.0,542 v44 a59.0,7 0 0 0 118,0 v-44" fill="#eaf1fa" stroke="#a9bcd6" stroke-width="1.3"/>
+<ellipse cx="1467" cy="542" rx="59.0" ry="7" fill="#f7faff" stroke="#a9bcd6" stroke-width="1.3"/>
+<text x="1467" y="568" text-anchor="middle" class="d">Postgres</text>
+<rect x="40" y="680" width="1300" height="52" rx="10" fill="#0e2a4f"/>
+<text x="690" y="703" text-anchor="middle" class="t" fill="#fff">RabbitMQ</text>
+<text x="690" y="721" text-anchor="middle" class="s" fill="#bcd0ea">exchanges pluvia.eventos · pluvia.comandos · outbox publica, consumidores idempotentes</text>
+<path d="M247,486 V676" fill="none" stroke="#5b6b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-5b6b80)"/>
+<path d="M255,680 V490" fill="none" stroke="#5b6b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-5b6b80)"/>
+<path d="M432,486 V676" fill="none" stroke="#5b6b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-5b6b80)"/>
+<path d="M440,680 V490" fill="none" stroke="#5b6b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-5b6b80)"/>
+<path d="M820,486 V676" fill="none" stroke="#e5782a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-e5782a)"/>
+<path d="M828,680 V490" fill="none" stroke="#e5782a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-e5782a)"/>
+<path d="M1011,486 V676" fill="none" stroke="#e5782a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-e5782a)"/>
+<path d="M1019,680 V490" fill="none" stroke="#e5782a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-e5782a)"/>
+<path d="M1202,486 V676" fill="none" stroke="#e5782a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-e5782a)"/>
+<path d="M1210,680 V490" fill="none" stroke="#e5782a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-e5782a)"/>
+<path d="M1393,486 V676" fill="none" stroke="#5b6b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-5b6b80)"/>
+<path d="M1401,680 V490" fill="none" stroke="#5b6b80" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#s-5b6b80)"/>
+<rect x="1370.0" y="678" width="190" height="56" rx="10" fill="#eaf1fa" stroke="#1f5fae" stroke-width="1.5"/>
+<text x="1465" y="702.0" text-anchor="middle" class="t" fill="#0e2a4f">Sensores</text>
+<text x="1465" y="720.0" text-anchor="middle" class="s" fill="#5b6b80">simulador MQTT</text>
+<path d="M1370,706 H1344" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#s-1f5fae)"/>
+<rect x="1333.8" y="654" width="42.4" height="20" rx="10" fill="#fff" stroke="#1f5fae"/>
+<text x="1355" y="668" text-anchor="middle" class="r" fill="#1f5fae">MQTT</text>
+<rect x="40" y="770" width="500" height="92" rx="12" fill="#fff" stroke="#c9d3e0"/>
+<rect x="40" y="770" width="6" height="92" rx="3" fill="#e5782a"/>
+<text x="60" y="798" class="t" fill="#e5782a">SAGA orquestrada</text>
+<text x="60" y="822" class="s" fill="#0f1b2d">Operações → Equipes → Frota por comandos; se a Frota recusa,</text>
+<text x="60" y="840" class="s" fill="#0f1b2d">LiberarEquipe e a ação fica REJEITADA.</text>
+<rect x="555" y="770" width="500" height="92" rx="12" fill="#fff" stroke="#c9d3e0"/>
+<rect x="555" y="770" width="6" height="92" rx="3" fill="#2e9e6a"/>
+<text x="575" y="798" class="t" fill="#2e9e6a">CQRS</text>
+<text x="575" y="822" class="s" fill="#0f1b2d">Risco grava sinalização no banco de escrita + outbox; o projetor</text>
+<text x="575" y="840" class="s" fill="#0f1b2d">atualiza o panorama no banco de leitura.</text>
+<rect x="1070" y="770" width="500" height="92" rx="12" fill="#fff" stroke="#c9d3e0"/>
+<rect x="1070" y="770" width="6" height="92" rx="3" fill="#7a4fc4"/>
+<text x="1090" y="798" class="t" fill="#7a4fc4">IA</text>
+<text x="1090" y="822" class="s" fill="#0f1b2d">RAG em pgvector + tools que leem Território, Risco e Monitoramento;</text>
+<text x="1090" y="840" class="s" fill="#0f1b2d">circuit breaker, retry, cache e fallback.</text>
+</svg></body></html>

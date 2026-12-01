@@ -1,13 +1,14 @@
 # RAG, LangChain e LLM como serviço distribuído
 
-Serviço: [`services/analise`](../../services/analise). Medições feitas em 25/11/2026, num notebook com CPU de 12 threads, **sem GPU**, com o Ollama em container.
+Serviço: [`services/analise`](../../services/analise). Medições atualizadas em 29/11/2026, num notebook com GPU NVIDIA RTX 4050 (6 GB), com o Ollama em container usando a GPU (`docker-compose.gpu.yml`). As medições de 25/11, só com CPU, ficam na seção de latência para comparação.
 
 | Item | Escolha | Onde |
 |---|---|---|
 | Modelo de geração | `qwen2.5:3b` no Ollama (local, sem retenção de dados) | `services/analise/llm.env` |
 | Modelo de embeddings | `bge-m3` (1024 dimensões, multilíngue) | `services/analise/llm.env` |
 | Base vetorial | PostgreSQL com pgvector, índice HNSW por cosseno | `app/base_conhecimento.py` |
-| Base de conhecimento | 5 documentos próprios do domínio, em 16 trechos | `services/analise/conhecimento/` |
+| Base de conhecimento | 8 documentos do domínio, em 36 trechos: regras do Pluvia, dados do IBGE, clima de Lavras e orientações da Defesa Civil | `services/analise/conhecimento/` |
+| Tools do assistente | `consultar_previsao_chuva` (Monitoramento → Open-Meteo) e `consultar_situacao_regioes` (Território, Risco e Monitoramento) | `app/analises.py` |
 
 ---
 
@@ -29,31 +30,47 @@ flowchart LR
 2. **Embeddings:** feitos pelo `OllamaEmbeddings` do LangChain.
 3. **Armazenamento:** a tabela `trechos` tem a coluna `embedding vector(1024)` e o índice HNSW.
 4. **Recuperação:** a classe `RecuperadorPluvia` é um `BaseRetriever` do LangChain e devolve os 3 trechos mais próximos (`RAG_TRECHOS`) pela distância de cosseno.
-5. **Geração:** a chain `PROMPT_COM_RECUPERACAO | modelo | StrOutputParser` gera a resposta. O prompt manda responder **só com o contexto** e dizer quando a base não cobre o assunto.
+5. **Geração com tools:** a chain `PROMPT_COM_RECUPERACAO | modelo.bind_tools(...)` recebe a pergunta, a data de hoje e os trechos. O modelo decide se precisa de dados ao vivo:
+   - **Sem tool:** responde só com os trechos (perguntas sobre regras, Lavras, orientações).
+   - **Com tool:** as tools consultam o sistema por HTTP e o modelo responde com os trechos e os dados. "Vai chover hoje?" chama `consultar_previsao_chuva`; "onde choveu mais?" chama `consultar_situacao_regioes`.
+
+   O prompt proíbe inventar números ou fatos fora do contexto e dos dados. Respostas que usaram tools não entram no cache, porque os dados mudam.
+
+### Por que o assistente precisa de tools
+
+A base de conhecimento é estática. Perguntas como "vai chover hoje?" ou "como está a Zona Oeste agora?" dependem de dados que mudam a cada minuto, e nenhum documento responde isso. Antes das tools, o assistente dizia que a base não cobria o assunto. Agora a previsão vem do Open-Meteo, via Monitoramento, e a situação de cada região vem do Território, do Risco e do Monitoramento.
 
 ---
 
 ## Avaliação: com e sem recuperação
 
-São 6 perguntas: 5 sobre o domínio e 1 fora do escopo, para testar se o modelo recusa. Cada uma foi feita duas vezes, sem cache: uma só com o modelo e outra com o RAG. O critério objetivo é a quantidade de fatos esperados que aparecem na resposta. As respostas completas estão em [`avaliacao-rag-bruta.md`](avaliacao-rag-bruta.md).
+São 9 perguntas: 7 sobre o domínio, 1 que depende de dado ao vivo (previsão) e 1 fora do escopo, para testar se o modelo recusa. Cada uma foi feita duas vezes, sem cache: uma só com o modelo e outra com o RAG e as tools. O critério objetivo é a quantidade de fatos esperados que aparecem na resposta. As respostas completas estão em [`avaliacao-rag-bruta.md`](avaliacao-rag-bruta.md).
 
 Para reproduzir: `docker compose exec analise python -m app.avaliacao`
 
 | # | Pergunta | Sem recuperação | Com recuperação |
 |---|---|---|---|
-| 1 | Percentil e janela do nível ATENCAO | ❌ 0/2. **Inventou** "percentil 90 em 1 hora" | ✅ 2/2. "Percentil 85, acumulado de 72 horas" |
-| 2 | O que fazer em ALTA_ATENCAO | ⚠️ 1/2. Resposta genérica | ✅ 2/2. Prontidão e aviso à Defesa Civil |
-| 3 | Por que não cancelar uma ação PENDENTE | ❌ 0/2. **Inventou** "implicações legais" | ✅ 2/2. A reserva está em andamento |
-| 4 | Ocorrências e afetados em Lavras (1991 a 2025) | ❌ 0/2. Disse que não sabe | ✅ 2/2. 11 ocorrências e 3.077 afetados |
-| 5 | Cuidados na limpeza depois do alagamento | ❌ 0/2. Genérico, sem proteção | ⚠️ 1/2. Luvas e botas, mas não citou o nome "leptospirose" |
-| 6 | Plantio de café (fora do escopo) | ❌ Respondeu com segurança fora do domínio | ✅ "Base de conhecimento não cobre o assunto" |
-| | **Total de fatos** | **1/11 (9%)** | **10/11 (91%)** |
+| 1 | A partir de quantos mm uma região entra em ATENCAO | ❌ 0/2. **Inventou** "50 mm em 24 horas" | ✅ 2/2. "60 mm nas últimas 72 horas" |
+| 2 | O que fazer em ALTA_ATENCAO | ❌ 0/2. Genérico | ✅ 2/2. Prontidão e aviso à Defesa Civil |
+| 3 | Por que não cancelar uma ação PENDENTE | ⚠️ 1/2 | ✅ 2/2. Equipe e veículo já reservados |
+| 4 | Ocorrências e afetados em Lavras (1991 a 2025) | ❌ 0/2. Disse que não sabe | ⚠️ 1/2. Acertou os 3.077 afetados, errou o número de ocorrências |
+| 5 | Cuidados na limpeza depois do alagamento | ⚠️ 1/2 | ✅ 2/2. Luvas e botas |
+| 6 | População de Lavras no Censo 2022 | ❌ 0/1. **Disse que o censo não foi feito** | ✅ 1/1. 104.761 habitantes |
+| 7 | Telefone da Defesa Civil | ✅ 1/1 | ✅ 1/1. 199 |
+| 8 | Vai chover hoje em Lavras? (dado ao vivo) | ❌ 0/2. "Não tenho acesso a dados em tempo real" | ✅ 2/2. Chamou a tool de previsão: 13,2 mm |
+| 9 | Plantio de café (fora do escopo) | ❌ Respondeu com segurança fora do domínio | ✅ "Não há informação disponível" |
+| | **Total de fatos** | **3/15 (20%)** | **14/15 (93%)** |
+
+| Modo | Latência mediana | Latência máxima |
+|---|---|---|
+| Sem recuperação | 2,0 s | 3,3 s |
+| Com recuperação e tools | 2,7 s | 6,8 s |
 
 **Análise:**
-- **Sem recuperação, o modelo alucina com confiança.** Nas perguntas 1 e 3, ele inventou regras do Pluvia que não existem. Num sistema de prevenção, isso é pior do que não responder.
-- **Com recuperação, as respostas seguem a base.** Os trechos certos vieram em primeiro lugar em todas as perguntas, com similaridade de cosseno entre 0,55 e 0,73.
-- **A recusa funciona.** Fora do domínio (pergunta 6), a similaridade máxima foi de 0,35 e o modelo declarou que a base não cobre o assunto, em vez de inventar.
-- **A falha da pergunta 5 é de síntese, não de recuperação:** o trecho com "leptospirose" foi recuperado, mas o modelo de 3B parafraseou como "doenças". Um modelo maior ou um prompt que peça citação literal resolveria, ao custo de mais latência.
+- **Sem recuperação, o modelo alucina com confiança.** Inventou a regra do nível ATENCAO e afirmou que o Censo 2022 não foi realizado. Num sistema de prevenção, isso é pior do que não responder.
+- **Com recuperação, as respostas seguem a base.** A regra de 60 mm, a população do IBGE e as orientações da Defesa Civil vieram dos documentos certos.
+- **As tools resolvem o que a base não tem.** A pergunta 8 só tem resposta com dado ao vivo: sem tools o modelo recusa; com elas, responde a previsão real do dia.
+- **Limite do modelo de 3B:** ele às vezes chama uma tool desnecessária (perguntas 1, 4, 6 e 7). Depois da tool, o prompt repete a pergunta e manda usar os dados só se forem relevantes, e por isso essas respostas continuam certas. O erro da pergunta 4 é de leitura do trecho pelo modelo, não de recuperação: o trecho certo veio em primeiro lugar.
 
 ---
 
@@ -78,6 +95,12 @@ O enunciado pede pelo menos 2 mecanismos. **Os 4 estão implementados** e foram 
 ---
 
 ## Latência
+
+### Com GPU (configuração atual)
+
+Com o Ollama na RTX 4050 (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d`), o `qwen2.5:3b` roda 100% na GPU, e a mesma pergunta curta caiu de **23 s na CPU para 3,8 s**. Na avaliação acima, a mediana com RAG e tools ficou em **2,7 s**. Máquinas sem GPU NVIDIA usam o `docker-compose.yml` normal e caem nos tempos de CPU abaixo.
+
+### Só com CPU (medição de 25/11)
 
 Medida em 5 consultas novas e nas 12 chamadas da avaliação, sem cache.
 

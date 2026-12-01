@@ -5,7 +5,10 @@ export interface AmbienteBff {
   OIDC_AUDIENCE: string;
   TERRITORIO_URL: string;
   RISCO_URL: string;
+  OPERACOES_URL: string;
+  ANALISE_URL: string;
   UPSTREAM_TIMEOUT_MS: number;
+  ANALISE_TIMEOUT_MS: number;
 }
 
 const TEXTO_OBRIGATORIO = [
@@ -66,6 +69,8 @@ export function validarAmbiente(config: Record<string, unknown>): AmbienteBff {
   const urls = {
     TERRITORIO_URL: 'http://territorio:3000',
     RISCO_URL: 'http://risco:3000',
+    OPERACOES_URL: 'http://operacoes:3000',
+    ANALISE_URL: 'http://analise:8000',
   };
   for (const [nome, padrao] of Object.entries(urls)) {
     const valor = config[nome] === undefined ? padrao : config[nome];
@@ -82,5 +87,6 @@ export function validarAmbiente(config: Record<string, unknown>): AmbienteBff {
     OIDC_AUDIENCE: config.OIDC_AUDIENCE as string,
     ...urls,
     UPSTREAM_TIMEOUT_MS: inteiroPositivo(config, 'UPSTREAM_TIMEOUT_MS', 2_000),
+    ANALISE_TIMEOUT_MS: inteiroPositivo(config, 'ANALISE_TIMEOUT_MS', 60_000),
   };
 }

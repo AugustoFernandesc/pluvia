@@ -4,13 +4,26 @@ O Pluvia classifica cada região monitorada em quatro níveis de atenção. O n�
 
 ## Como o nível é calculado
 
-O nível compara a chuva acumulada nas últimas 72 horas com o histórico da própria região. Por padrão, o sistema usa os últimos 10 anos de registros. O mesmo volume de chuva tem significados diferentes em lugares diferentes, então não existe um limite fixo em milímetros válido para toda a cidade.
+O nível de atenção de uma região depende da chuva acumulada nas últimas 72 horas. Na versão atual, o serviço de Risco usa estes limites, iguais para todas as regiões:
 
-- **Percentil de atenção:** por padrão, o percentil 85 do acumulado de 72 horas da região.
-- **Percentil de alta atenção:** por padrão, o percentil 95.
-- **Peso da vulnerabilidade:** por padrão, 0,30. Regiões próximas a curso d'água, com baixa declividade ou com ocupação densa sobem de nível mais cedo.
+| Chuva acumulada em 72 horas | Nível |
+|---|---|
+| menos de 30 mm | NORMAL |
+| a partir de 30 mm | OBSERVACAO |
+| a partir de 60 mm | ATENCAO |
+| a partir de 90 mm | ALTA_ATENCAO |
 
-Os técnicos podem ajustar esses parâmetros por região, porque cada território responde de um jeito à chuva.
+Ou seja: uma região entra em ATENCAO a partir de 60 mm de chuva acumulada em 72 horas, e em ALTA_ATENCAO a partir de 90 mm. Quando o acumulado sobe de faixa, o Risco emite uma sinalização e o panorama da região muda de nível em poucos segundos.
+
+## Evolução prevista: limites por região
+
+Quando o histórico de 10 anos de chuva de cada região estiver carregado, os limites fixos darão lugar a limites calculados por região, porque o mesmo volume de chuva tem significados diferentes em lugares diferentes:
+
+- **Percentil de atenção:** o percentil 85 do acumulado de 72 horas da região.
+- **Percentil de alta atenção:** o percentil 95.
+- **Peso da vulnerabilidade:** 0,30. Regiões próximas a curso d'água, com baixa declividade ou com ocupação densa sobem de nível mais cedo.
+
+Os técnicos poderão ajustar esses parâmetros por região.
 
 ## Os quatro níveis
 
