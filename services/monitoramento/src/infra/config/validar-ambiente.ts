@@ -10,6 +10,13 @@ export interface Ambiente {
   RABBITMQ_USER: string;
   RABBITMQ_PASSWORD: string;
   PORT: number;
+  PREVISAO_URL: string;
+  PREVISAO_MUNICIPIO: string;
+  PREVISAO_FUSO: string;
+  PREVISAO_LATITUDE: number;
+  PREVISAO_LONGITUDE: number;
+  PREVISAO_TIMEOUT_MS: number;
+  PREVISAO_CACHE_S: number;
 }
 
 const VARIAVEIS_TEXTO = [
@@ -21,6 +28,16 @@ const VARIAVEIS_TEXTO = [
   'RABBITMQ_VHOST',
   'RABBITMQ_USER',
   'RABBITMQ_PASSWORD',
+  'PREVISAO_URL',
+  'PREVISAO_MUNICIPIO',
+  'PREVISAO_FUSO',
+] as const;
+
+const VARIAVEIS_NUMERO = [
+  'PREVISAO_LATITUDE',
+  'PREVISAO_LONGITUDE',
+  'PREVISAO_TIMEOUT_MS',
+  'PREVISAO_CACHE_S',
 ] as const;
 
 const VARIAVEIS_PORTA = ['POSTGRES_PORT', 'RABBITMQ_PORT', 'PORT'] as const;
@@ -37,6 +54,8 @@ const ORDEM = [
   'RABBITMQ_USER',
   'RABBITMQ_PASSWORD',
   'PORT',
+  ...VARIAVEIS_TEXTO.slice(8),
+  ...VARIAVEIS_NUMERO,
 ] as const;
 
 function ehPortaValida(valor: string): boolean {
@@ -67,8 +86,18 @@ export function validarAmbiente(config: Record<string, unknown>): Ambiente {
     );
   }
 
+  const naoNumericas = VARIAVEIS_NUMERO.filter(
+    (nome) => !Number.isFinite(Number(texto(nome))),
+  );
+  if (naoNumericas.length > 0) {
+    throw new Error(
+      `Variáveis de ambiente que deveriam ser números: ${naoNumericas.join(', ')}`,
+    );
+  }
+
   const ambiente = {} as Record<string, string | number>;
   for (const nome of VARIAVEIS_TEXTO) ambiente[nome] = texto(nome) as string;
   for (const nome of VARIAVEIS_PORTA) ambiente[nome] = Number(texto(nome));
+  for (const nome of VARIAVEIS_NUMERO) ambiente[nome] = Number(texto(nome));
   return ambiente as unknown as Ambiente;
 }

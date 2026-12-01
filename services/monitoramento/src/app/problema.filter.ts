@@ -9,6 +9,7 @@ import {
 import { Request, Response } from 'express';
 
 import { PedidoInvalido } from '@domain/leitura-chuva';
+import { PrevisaoIndisponivel } from '@domain/previsao';
 
 const TIPO_BASE = 'https://pluvia.dev/problemas';
 
@@ -38,6 +39,9 @@ export class ProblemaFilter implements ExceptionFilter {
   private classificar(erro: unknown) {
     if (erro instanceof PedidoInvalido) {
       return { status: 400, tipo: 'requisicao-invalida', titulo: 'Requisição inválida', detalhe: erro.message };
+    }
+    if (erro instanceof PrevisaoIndisponivel) {
+      return { status: 503, tipo: 'previsao-indisponivel', titulo: 'Previsão indisponível', detalhe: erro.message };
     }
     if (erro instanceof HttpException) {
       const corpo = erro.getResponse();

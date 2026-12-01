@@ -26,6 +26,15 @@ export class RepositorioLeiturasTypeorm implements RepositorioLeituras {
     });
   }
 
+  async somarRegiao(regiaoId: string, ate: Date): Promise<number> {
+    const [{ soma }]: { soma: string | null }[] = await this.banco.query(
+      `SELECT COALESCE(SUM(valor_mm), 0) AS soma FROM leituras_chuva
+        WHERE regiao_id = $1 AND medida_em > $2::timestamptz - ${JANELA_SQL} AND medida_em <= $2`,
+      [regiaoId, ate],
+    );
+    return Number(soma);
+  }
+
   async somarPorRegiao(ate: Date): Promise<SomaPorRegiao[]> {
     const linhas: { regiao_id: string; soma: string }[] = await this.banco.query(
       `SELECT regiao_id, SUM(valor_mm) AS soma FROM leituras_chuva

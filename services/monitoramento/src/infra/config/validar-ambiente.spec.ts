@@ -12,6 +12,13 @@ const ambienteCompleto: Record<string, string> = {
   RABBITMQ_USER: 'pluvia-servicos',
   RABBITMQ_PASSWORD: 'troque-esta-senha',
   PORT: '3000',
+  PREVISAO_URL: 'https://api.open-meteo.com/v1/forecast',
+  PREVISAO_MUNICIPIO: 'Lavras',
+  PREVISAO_FUSO: 'America/Sao_Paulo',
+  PREVISAO_LATITUDE: '-21.245',
+  PREVISAO_LONGITUDE: '-45',
+  PREVISAO_TIMEOUT_MS: '3000',
+  PREVISAO_CACHE_S: '900',
 };
 
 describe('validarAmbiente', () => {
@@ -30,6 +37,13 @@ describe('validarAmbiente', () => {
       RABBITMQ_USER: 'pluvia-servicos',
       RABBITMQ_PASSWORD: 'troque-esta-senha',
       PORT: 3000,
+      PREVISAO_URL: 'https://api.open-meteo.com/v1/forecast',
+      PREVISAO_MUNICIPIO: 'Lavras',
+      PREVISAO_FUSO: 'America/Sao_Paulo',
+      PREVISAO_LATITUDE: -21.245,
+      PREVISAO_LONGITUDE: -45,
+      PREVISAO_TIMEOUT_MS: 3000,
+      PREVISAO_CACHE_S: 900,
     });
   });
 
