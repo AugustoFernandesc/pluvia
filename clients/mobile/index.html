@@ -3,23 +3,67 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#133a40">
+    <meta name="theme-color" content="#0e2a4f">
     <title>Pluvia · Minha região</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
+    <script src="/recursos.js" defer></script>
   </head>
   <body>
     <main class="phone-shell">
-      <header class="app-header"><a class="brand" href="/" aria-label="Pluvia, início"><span class="brand-icon" aria-hidden="true">P</span><span>pluvia<span class="dot">.</span></span></a><span class="public-label"><span class="public-dot"></span>consulta pública</span></header>
-      <section class="welcome"><p class="eyebrow">INFORMAÇÃO PARA A COMUNIDADE</p><h1>Como está a sua região?</h1><p>Consulte o panorama mais recente disponível para Lavras.</p></section>
-      <section class="selector-card" aria-labelledby="selector-title"><label id="selector-title" for="region-select">Escolha uma região</label><select id="region-select" disabled><option>Carregando regiões…</option></select><p id="region-help" class="helper">A consulta é pública e não exige login.</p></section>
-      <div class="message" id="message" role="status" aria-live="polite" hidden></div>
-      <section class="summary-card" id="summary" aria-live="polite" aria-busy="false">
-        <div class="empty-state" id="empty-state"><span class="rain-icon" aria-hidden="true">◌</span><h2>Seu resumo aparece aqui</h2><p>Selecione uma região para consultar os dados disponíveis.</p></div>
-        <div class="loading-state" id="loading-state" hidden><span class="spinner" aria-hidden="true"></span><p>Buscando dados mais recentes…</p></div>
-        <div class="summary-content" id="summary-content" hidden><div class="summary-top"><div><p class="eyebrow">PANORAMA DA REGIÃO</p><h2 id="region-name">—</h2></div><span class="level-mark" id="level-mark" aria-hidden="true">●</span></div><div class="attention-level" id="attention-level">—</div><p class="summary-message" id="summary-message"></p><div class="updated"><span class="updated-icon" aria-hidden="true">↻</span><span>Atualizado em <time id="updated-at">—</time></span></div><p class="disclaimer">Este panorama é informativo e não representa alerta oficial. Em uma emergência, siga os canais e orientações da Defesa Civil.</p></div>
+      <header class="app-header"><a class="brand" href="/" aria-label="Pluvia, início"><span class="brand-icon" aria-hidden="true">P</span><span>pluvia<span class="dot">.</span></span></a><span class="public-label" id="perfil-label"><span class="public-dot"></span><span id="perfil-texto">consulta pública</span></span></header>
+
+      <section class="aba" id="aba-regiao" data-aba="regiao">
+        <section class="welcome"><p class="eyebrow">INFORMAÇÃO PARA A COMUNIDADE</p><h1>Como está a sua região?</h1><p>Consulte o panorama mais recente disponível para Lavras.</p></section>
+        <section class="selector-card" aria-labelledby="selector-title"><label id="selector-title" for="region-select">Escolha uma região</label><select id="region-select" disabled><option>Carregando regiões…</option></select><p id="region-help" class="helper">A consulta é pública e não exige login.</p></section>
+        <div class="message" id="message" role="status" aria-live="polite" hidden></div>
+        <section class="summary-card" id="summary" aria-live="polite" aria-busy="false">
+          <div class="empty-state" id="empty-state"><span class="rain-icon" aria-hidden="true">◌</span><h2>Seu resumo aparece aqui</h2><p>Selecione uma região para consultar os dados disponíveis.</p></div>
+          <div class="loading-state" id="loading-state" hidden><span class="spinner" aria-hidden="true"></span><p>Buscando dados mais recentes…</p></div>
+          <div class="summary-content" id="summary-content" hidden><div class="summary-top"><div><p class="eyebrow">PANORAMA DA REGIÃO</p><h2 id="region-name">—</h2></div><span class="level-mark" id="level-mark" aria-hidden="true">●</span></div><div class="attention-level" id="attention-level">—</div><p class="summary-message" id="summary-message"></p><div class="updated"><span class="updated-icon" aria-hidden="true">↻</span><span>Atualizado em <time id="updated-at">—</time></span></div><p class="disclaimer">Este panorama é informativo e não representa alerta oficial. Em uma emergência, siga os canais e orientações da Defesa Civil.</p></div>
+        </section>
       </section>
-      <footer><span class="footer-mark">P</span><span>Pluvia · Lavras, MG<br><small>Acompanhamento territorial</small></span></footer>
+
+      <section class="aba" id="aba-pergunte" data-aba="pergunte" hidden>
+        <section class="welcome"><p class="eyebrow">ASSISTENTE PLUVIA</p><h1>Pergunte sobre chuva e alagamentos</h1><p>Previsão do tempo, situação das regiões e como se proteger.</p></section>
+        <section class="selector-card">
+          <label for="pergunta">Sua pergunta</label>
+          <textarea id="pergunta" rows="3" maxlength="300" placeholder="Ex.: Vai chover hoje?"></textarea>
+          <div class="sugestoes" id="sugestoes">
+            <button type="button" class="chip">Vai chover hoje?</button>
+            <button type="button" class="chip">O que fazer se a rua alagar?</button>
+            <button type="button" class="chip">Qual o telefone da Defesa Civil?</button>
+          </div>
+          <button type="button" class="botao" id="perguntar">Perguntar</button>
+        </section>
+        <section class="summary-card resposta-card" id="resposta" aria-live="polite" hidden>
+          <div class="loading-state" id="resposta-carregando" hidden><span class="spinner" aria-hidden="true"></span><p>Consultando o assistente…</p></div>
+          <div id="resposta-conteudo" hidden>
+            <p class="eyebrow">RESPOSTA</p>
+            <p class="aviso" id="resposta-reduzida" hidden>O assistente está em modo reduzido: estes são os trechos mais próximos da sua pergunta.</p>
+            <p class="summary-message" id="resposta-texto"></p>
+            <p class="eyebrow fontes-titulo">COM BASE EM</p>
+            <div class="sugestoes" id="resposta-fontes"></div>
+          </div>
+          <p class="message" id="resposta-erro" data-kind="error" hidden></p>
+        </section>
+      </section>
+
+      <section class="aba" id="aba-agente" data-aba="agente" hidden>
+        <section class="welcome"><p class="eyebrow">EQUIPE DE CAMPO</p><h1 id="agente-titulo">Ações da sua equipe</h1><p id="agente-subtitulo">Entre com o seu usuário de agente para ver e executar as ações.</p></section>
+        <section class="selector-card" id="agente-entrar"><p class="helper">Acesso restrito a agentes de campo da prefeitura.</p><button type="button" class="botao" id="entrar">Entrar como agente</button></section>
+        <div class="message" id="agente-mensagem" role="status" aria-live="polite" hidden></div>
+        <section id="agente-acoes" aria-live="polite" hidden>
+          <div class="lista-topo"><span class="helper" id="agente-periodo">Próximos 7 dias</span><button type="button" class="link" id="sair">Sair</button></div>
+          <div id="lista-acoes"></div>
+        </section>
+      </section>
+
+      <nav class="abas" aria-label="Seções do aplicativo">
+        <button type="button" class="aba-botao ativa" data-alvo="regiao"><span aria-hidden="true">◉</span>Minha região</button>
+        <button type="button" class="aba-botao" data-alvo="pergunte"><span aria-hidden="true">?</span>Pergunte</button>
+        <button type="button" class="aba-botao" data-alvo="agente"><span aria-hidden="true">⚑</span>Equipe</button>
+      </nav>
     </main>
   </body>
 </html>
