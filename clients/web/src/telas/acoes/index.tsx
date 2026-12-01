@@ -401,6 +401,8 @@ export default function Acoes() {
                             <Tab label="Todas" value="" />
                             <Tab label="Pendentes" value="PENDENTE" />
                             <Tab label="Confirmadas" value="CONFIRMADA" />
+                            <Tab label="Em execução" value="EM_EXECUCAO" />
+                            <Tab label="Concluídas" value="CONCLUIDA" />
                             <Tab label="Rejeitadas" value="REJEITADA" />
                             <Tab label="Canceladas" value="CANCELADA" />
                         </Tabs>

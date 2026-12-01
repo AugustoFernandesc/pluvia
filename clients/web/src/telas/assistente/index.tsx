@@ -32,9 +32,10 @@ interface Consulta {
     sem?: Resposta;
 }
 const exemplos = [
-    'Qual percentil e janela definem o nível de atenção?',
+    'Vai chover hoje?',
+    'Onde choveu mais nos últimos 3 dias?',
+    'A partir de quantos mm uma região entra em atenção?',
     'O que fazer em alta atenção?',
-    'Quais cuidados tomar na limpeza depois de um alagamento?',
 ];
 function RespostaCard({ titulo, dados }: { titulo: string; dados: Resposta }) {
     return (
