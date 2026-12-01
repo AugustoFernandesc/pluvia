@@ -1,27 +1,64 @@
 [
   {
-    "pergunta": "Qual percentil padrão faz uma região entrar no nível ATENCAO no Pluvia, e com qual janela de chuva?",
-    "fatos": ["85", "72 horas"]
+    "pergunta": "A partir de quantos milímetros de chuva acumulada uma região entra no nível ATENCAO no Pluvia, e em qual janela de tempo?",
+    "fatos": [
+      "60",
+      "72 horas"
+    ]
   },
   {
     "pergunta": "O que a equipe da prefeitura deve fazer quando uma região está em ALTA_ATENCAO?",
-    "fatos": ["prontidão", "Defesa Civil"]
+    "fatos": [
+      "prontidão",
+      "Defesa Civil"
+    ]
   },
   {
     "pergunta": "Por que uma ação preventiva no estado PENDENTE não pode ser cancelada?",
-    "fatos": ["reserva", "equipe"]
+    "fatos": [
+      "reserva",
+      "equipe"
+    ]
   },
   {
     "pergunta": "Quantas ocorrências de alagamento, enxurrada e inundação Lavras registrou entre 1991 e 2025, e quantas pessoas foram afetadas?",
-    "fatos": ["11", "3.077"]
+    "fatos": [
+      "11",
+      "3.077"
+    ]
   },
   {
     "pergunta": "Quais cuidados tomar ao limpar a casa depois de um alagamento?",
-    "fatos": ["luvas", "leptospirose"]
+    "fatos": [
+      "luvas",
+      "botas"
+    ]
+  },
+  {
+    "pergunta": "Qual é a população de Lavras segundo o Censo 2022 do IBGE?",
+    "fatos": [
+      "104.761"
+    ]
+  },
+  {
+    "pergunta": "Para qual número devo ligar para falar com a Defesa Civil?",
+    "fatos": [
+      "199"
+    ]
+  },
+  {
+    "pergunta": "Vai chover hoje em Lavras? Quantos milímetros?",
+    "fatos": [
+      "mm|milímetro",
+      "hoje"
+    ],
+    "dadosAoVivo": true
   },
   {
     "pergunta": "Qual é a melhor época para plantar café no sul de Minas?",
-    "fatos": ["não cobre"],
+    "fatos": [
+      "não cobre|não há informação"
+    ],
     "foraDoEscopo": true
   }
 ]

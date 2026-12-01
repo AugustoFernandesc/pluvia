@@ -14,6 +14,7 @@ import statistics
 import sys
 from pathlib import Path
 
+from app.analises import FontesPluvia, criar_ferramentas_de_consulta, ler_config_fontes
 from app.base_conhecimento import RecuperadorPluvia, RepositorioConhecimento
 from app.config import validar_ambiente
 from app.config_llm import ler_config_llm
@@ -25,8 +26,9 @@ PERGUNTAS = Path(__file__).resolve().parent.parent / "avaliacao" / "perguntas.js
 
 
 def acertos(resposta: str, fatos: list[str]) -> int:
+    """Conta os fatos presentes; "a|b" aceita qualquer uma das alternativas."""
     texto = resposta.lower()
-    return sum(1 for fato in fatos if fato.lower() in texto)
+    return sum(1 for fato in fatos if any(alt.lower() in texto for alt in fato.split("|")))
 
 
 def celula(texto: str) -> str:
@@ -44,7 +46,8 @@ async def avaliar() -> None:
         llm=llm,
         k=config.RAG_TRECHOS,
     )
-    servico = ServicoConsultas(llm, recuperador, config.CACHE_TTL_S, config.CACHE_TAMANHO)
+    ferramentas = criar_ferramentas_de_consulta(FontesPluvia(ler_config_fontes(os.environ)))
+    servico = ServicoConsultas(llm, recuperador, config.CACHE_TTL_S, config.CACHE_TAMANHO, ferramentas)
     casos = json.loads(PERGUNTAS.read_text(encoding="utf-8"))
 
     linhas: list[str] = []
@@ -74,7 +77,9 @@ async def avaliar() -> None:
             f"| Latência | {resultados[False].latencia_ms} ms | {resultados[True].latencia_ms} ms |"
         )
         trechos = ", ".join(f"{t.titulo} ({t.similaridade:.2f})" for t in resultados[True].trechos)
-        linhas.append(f"\nTrechos recuperados: {trechos}\n")
+        linhas.append(f"\nTrechos recuperados: {trechos}")
+        usadas = ", ".join(resultados[True].ferramentas) or "nenhuma"
+        linhas.append(f"\nTools chamadas pelo modelo: {usadas}\n")
 
     print(f"# Avaliação bruta do RAG ({llm.modelo}, embeddings {llm.modelo_embedding})\n")
     print("| Modo | Fatos encontrados | Latência mediana | Latência máxima |\n|---|---|---|---|")
