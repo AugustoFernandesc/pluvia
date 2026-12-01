@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pluvia · LLM em números</title>
+<style>
+  :root { --marca:#0e2a4f; --clara:#1f5fae; --suave:#5b6b80; --linha:#d5dde8; --fundo:#f3f5f8; --verde:#2e9e6a; --vermelho:#d2423b; --roxo:#7a4fc4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fundo); color:#0f1b2d; font-family:"IBM Plex Sans","Segoe UI",sans-serif; }
+  .p { padding:22px 28px; }
+  h1 { margin:0 0 4px; color:var(--marca); font-size:28px; }
+  .sub { color:var(--suave); margin:0 0 16px; font-size:15px; }
+  .g { display:grid; grid-template-columns:1.15fr 1fr; gap:14px; }
+  .c { background:#fff; border:1px solid var(--linha); border-top:5px solid var(--roxo); border-radius:12px; padding:14px 16px; }
+  h2 { margin:0 0 10px; font-size:17px; color:var(--marca); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #eef1f5; }
+  th { color:var(--suave); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .big { font-family:Consolas,monospace; font-size:26px; font-weight:700; }
+  .ok { color:var(--verde); } .ruim { color:var(--vermelho); }
+  .kpis { display:flex; gap:12px; margin-bottom:10px; }
+  .kpi { flex:1; background:#f7f9fc; border-radius:10px; padding:10px 12px; }
+  .kpi span { display:block; color:var(--suave); font-size:12px; }
+  .nota { color:var(--suave); font-size:12px; margin:8px 0 0; }
+  code { font-family:Consolas,monospace; font-size:12.5px; background:#f1f4f8; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body><div class="p">
+  <h1>LLM como serviço distribuído · números medidos</h1>
+  <p class="sub">qwen2.5:3b + embeddings bge-m3 no Ollama local (GPU RTX 4050) · pgvector · LangChain · dados em <code>docs/parte4/rag-e-llm.md</code></p>
+  <div class="g">
+    <div class="c">
+      <h2>Avaliação do RAG · 9 perguntas, com e sem recuperação</h2>
+      <div class="kpis">
+        <div class="kpi"><span>Sem recuperação</span><b class="big ruim">3/15</b> fatos · 20%</div>
+        <div class="kpi"><span>Com recuperação + tools</span><b class="big ok">14/15</b> fatos · 93%</div>
+      </div>
+      <table>
+        <tr><th>Pergunta</th><th>Sem a base</th><th>Com a base</th></tr>
+        <tr><td>A partir de quantos mm entra em ATENÇÃO?</td><td class="ruim">inventou "50 mm em 24 h"</td><td class="ok">60 mm em 72 h</td></tr>
+        <tr><td>População de Lavras (Censo 2022)</td><td class="ruim">"o censo não foi feito"</td><td class="ok">104.761</td></tr>
+        <tr><td>Vai chover hoje? (dado ao vivo)</td><td class="ruim">"sem dados em tempo real"</td><td class="ok">previsão real via tool</td></tr>
+        <tr><td>Plantio de café (fora do escopo)</td><td class="ruim">respondeu inventando</td><td class="ok">recusou corretamente</td></tr>
+      </table>
+      <p class="nota">Reproduzir: <code>docker compose exec analise python -m app.avaliacao</code></p>
+    </div>
+    <div class="c">
+      <h2>Resiliência · 4 mecanismos implementados</h2>
+      <table>
+        <tr><th>Mecanismo</th><th>Evidência</th></tr>
+        <tr><td><b>Timeout + retry</b> com backoff exponencial e jitter</td><td>60 s por tentativa, até 3 tentativas</td></tr>
+        <tr><td><b>Circuit breaker</b></td><td>abre após 3 falhas; aberto responde em ~4 ms em vez de esperar</td></tr>
+        <tr><td><b>Cache</b> por pergunta normalizada</td><td>repetição volta com origem CACHE em ~0 ms</td></tr>
+        <tr><td><b>Fallback</b></td><td>modelo fora: devolve os trechos da base (origem FALLBACK)</td></tr>
+      </table>
+      <p class="nota">Respostas com dados ao vivo (tools) não vão ao cache, para não servir previsão velha.</p>
+    </div>
+    <div class="c">
+      <h2>Latência</h2>
+      <table>
+        <tr><th>Cenário</th><th>Tempo</th></tr>
+        <tr><td>Recuperação (embedding + busca no pgvector)</td><td>~0,2 s</td></tr>
+        <tr><td>Resposta com RAG + tools, mediana (GPU)</td><td><b>2,7 s</b></td></tr>
+        <tr><td>Mesma pergunta curta só na CPU</td><td class="ruim">23 s</td></tr>
+        <tr><td>Mesma pergunta curta na GPU</td><td class="ok">3,8 s</td></tr>
+        <tr><td>Resposta do cache</td><td class="ok">~0 ms</td></tr>
+      </table>
+    </div>
+    <div class="c">
+      <h2>Custo por operação</h2>
+      <table>
+        <tr><th>Item</th><th>Valor</th></tr>
+        <tr><td>Tokens por consulta com RAG</td><td>~830 entrada + ~120 saída</td></tr>
+        <tr><td>Custo por token (modelo local)</td><td class="ok">zero · paga-se máquina e energia</td></tr>
+        <tr><td>Capacidade de 1 instância (GPU, 1 consulta por vez)</td><td>~32 mil consultas/dia (estimativa: 86.400 s ÷ 2,7 s)</td></tr>
+        <tr><td>Piloto, 200 consultas/dia em API paga</td><td>5,7 mi tokens/mês · 3,4 mi com 40% de cache</td></tr>
+        <tr><td>10 municípios, 2.000 consultas/dia</td><td>57 mi tokens/mês · 34 mi com cache</td></tr>
+      </table>
+      <p class="nota">Modelo local: nenhum dado sai da infraestrutura do município (LGPD). Em API paga, custo = tokens × preço do provedor no dia.</p>
+    </div>
+  </div>
+</div></body></html>
