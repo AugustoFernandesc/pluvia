@@ -332,10 +332,15 @@ def run(args) -> None:
             or detalhe_web.get("regiao", {}).get("nome") != "Centro"
             or detalhe_web.get("panorama", {}).get("regiaoId") != regiao_id
             or detalhe_web.get("panorama", {}).get("nivelAtencao") != "ATENCAO"
-            or not isinstance(detalhe_web.get("analise", {}).get("sintese"), str)
-            or not detalhe_web.get("analise", {}).get("fontes")
         ):
-            raise AssertionError("BFF Web não compôs os dados reais de Centro, Risco e Análise.")
+            raise AssertionError("BFF Web não compôs os dados reais de Centro e Risco.")
+
+        status, analise_web, _ = gateway_request(
+            f"/web/v1/regioes/{regiao_id}/analise", tokens["GESTOR"]
+        )
+        assert_status(status, 200, "síntese da região Centro pelo BFF Web")
+        if not isinstance(analise_web.get("sintese"), str) or not analise_web.get("fontes"):
+            raise AssertionError("BFF Web não repassou a síntese real de Análise para Centro.")
 
         status, regioes_mobile, _ = gateway_request(
             "/mobile/v1/publico/regioes?municipio=Lavras"

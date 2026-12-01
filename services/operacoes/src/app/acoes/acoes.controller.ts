@@ -15,7 +15,7 @@ import {
 import { Response } from 'express';
 
 import { ProblemaFilter } from '@app/problema.filter';
-import { ehEstadoAcao, ehUuid, lerNovaAcao, representar } from '@domain/acao';
+import { ehData, ehEstadoAcao, ehUuid, lerConclusao, lerNovaAcao, representar } from '@domain/acao';
 import { ListarAcoes, ObterAcao, ObterSaga } from '@use-cases/consultas';
 import { Orquestrador } from '@use-cases/orquestrador';
 
@@ -58,14 +58,24 @@ export class AcoesController {
   async listar(
     @Query('estado') estado?: string,
     @Query('regiaoId') regiaoId?: string,
+    @Query('equipeId') equipeId?: string,
+    @Query('dataDe') dataDe?: string,
+    @Query('dataAte') dataAte?: string,
     @Query('pagina') pagina?: string,
     @Query('tamanho') tamanho?: string,
   ) {
     if (estado !== undefined && !ehEstadoAcao(estado)) throw new BadRequestException('estado inválido.');
     if (regiaoId !== undefined && !ehUuid(regiaoId)) throw new BadRequestException('regiaoId deve ser um UUID.');
+    if (equipeId !== undefined && !ehUuid(equipeId)) throw new BadRequestException('equipeId deve ser um UUID.');
+    for (const [nome, valor] of [['dataDe', dataDe], ['dataAte', dataAte]] as const) {
+      if (valor !== undefined && !ehData(valor)) throw new BadRequestException(`${nome} deve estar no formato AAAA-MM-DD.`);
+    }
     const filtro = {
       estado,
       regiaoId,
+      equipeId,
+      dataDe,
+      dataAte,
       pagina: inteiro(pagina, 'pagina', 1),
       tamanho: inteiro(tamanho, 'tamanho', 20, 100),
     };
@@ -93,6 +103,22 @@ export class AcoesController {
       iniciadaEm: saga.iniciadaEm,
       encerradaEm: saga.encerradaEm,
     };
+  }
+
+  @Post(':acaoId/inicio')
+  @HttpCode(200)
+  @Header('Content-Type', HAL)
+  async iniciar(@Param('acaoId', new ParseUUIDPipe()) acaoId: string) {
+    return representar(await this.orquestrador.iniciar(acaoId));
+  }
+
+  @Post(':acaoId/conclusao')
+  @HttpCode(200)
+  @Header('Content-Type', HAL)
+  async concluir(@Param('acaoId', new ParseUUIDPipe()) acaoId: string, @Body() corpo: unknown) {
+    const conclusao = lerConclusao(corpo);
+    if (Array.isArray(conclusao)) throw new BadRequestException(conclusao.join(' '));
+    return representar(await this.orquestrador.concluir(acaoId, conclusao));
   }
 
   @Post(':acaoId/cancelamento')

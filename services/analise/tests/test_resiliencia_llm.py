@@ -137,3 +137,23 @@ async def test_sem_modelo_e_sem_trechos_nao_ha_resposta(config):
         await servico.consultar("Quando a região entra em atenção?")
     with pytest.raises(SemResposta):
         await servico.consultar("Quando a região entra em atenção?", usar_recuperacao=False)
+
+
+def test_hoje_em_lavras_usa_o_fuso_de_lavras():
+    from datetime import UTC, datetime
+
+    from app.rag import hoje_em_lavras
+
+    # 02:00 UTC de 30/11 ainda é 29/11 em Lavras (UTC-3).
+    assert hoje_em_lavras(datetime(2026, 11, 30, 2, 0, tzinfo=UTC)) == "domingo, 2026-11-29"
+
+
+def test_pedido_de_tool_escrito_como_texto_e_reconhecido():
+    from app.rag import chamada_escrita_como_texto
+
+    nomes = {"consultar_previsao_chuva"}
+    chamada = chamada_escrita_como_texto('{"name": "consultar_previsao_chuva", "arguments": {}}', nomes)
+
+    assert chamada is not None and chamada["name"] == "consultar_previsao_chuva"
+    assert chamada_escrita_como_texto('{"name": "apagar_tudo"}', nomes) is None
+    assert chamada_escrita_como_texto("Vai chover 13 mm.", nomes) is None

@@ -34,6 +34,10 @@ export interface UnidadeDeTrabalho {
 export interface FiltroAcoes {
   estado?: EstadoAcao;
   regiaoId?: string;
+  equipeId?: string;
+  /** Intervalo de datas da ação, AAAA-MM-DD, inclusive. */
+  dataDe?: string;
+  dataAte?: string;
   pagina: number;
   tamanho: number;
 }

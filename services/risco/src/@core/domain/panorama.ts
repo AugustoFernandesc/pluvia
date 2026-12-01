@@ -1,3 +1,4 @@
+import { maisGrave } from './avaliacao';
 import { EstadoSinalizacao, NivelAtencao, Pagina } from './sinalizacao';
 
 /** Resumo de uma sinalização dentro do documento do panorama. */
@@ -57,6 +58,35 @@ export function aplicarReconhecimento(
   };
 }
 
+/** O que uma projeção pode mudar numa linha do panorama. */
+export interface EstadoPanorama {
+  nivelAtencao: NivelAtencao;
+  documento: DocumentoPanorama;
+}
+
+/**
+ * Projeção do SinalizacaoEmitida: inclui a sinalização aberta no documento e
+ * sobe o nível da região para o mais grave entre o atual e o emitido. Não
+ * altera o estado recebido.
+ */
+export function aplicarEmissao(
+  estado: EstadoPanorama,
+  sinalizacaoId: string,
+  nivel: NivelAtencao,
+): EstadoPanorama {
+  const sinalizacoes = estado.documento.sinalizacoes ?? [];
+  const existe = sinalizacoes.some((s) => s.id === sinalizacaoId);
+  return {
+    nivelAtencao: maisGrave(estado.nivelAtencao, nivel),
+    documento: {
+      ...estado.documento,
+      sinalizacoes: existe
+        ? sinalizacoes
+        : [...sinalizacoes, { id: sinalizacaoId, estado: 'ABERTA', nivel }],
+    },
+  };
+}
+
 export interface FiltroPanoramas {
   municipio?: string;
   pagina: number;
@@ -72,12 +102,13 @@ export interface RepositorioPanoramas {
   /**
    * Numa transação do banco de leitura: registra o id do evento em
    * mensagens_processadas (se já estava, devolve 'repetido' sem mexer em
-   * nada), aplica a mudança no documento da região e soma 1 em `versao`.
+   * nada), aplica a mudança no nível e no documento da região e soma 1 em
+   * `versao`.
    */
   projetar(
     evento: { id: string; tipo: string },
     regiaoId: string,
-    mudanca: (documento: DocumentoPanorama) => DocumentoPanorama,
+    mudanca: (atual: EstadoPanorama) => EstadoPanorama,
   ): Promise<{ resultado: ResultadoDaProjecao; versao?: number }>;
 }
 

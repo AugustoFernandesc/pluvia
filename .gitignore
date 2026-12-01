@@ -3,6 +3,7 @@
 !.env.example
 node_modules/
 dist/
+*.tsbuildinfo
 __pycache__/
 *.py[cod]
 .venv/
@@ -12,3 +13,4 @@ secret.env
 **/realm-public-key.pem
 **/kong.yml
 .ferramentas/
+video-parte4/

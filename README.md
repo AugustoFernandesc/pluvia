@@ -11,7 +11,9 @@
 
 ## 🎬 Parte 4: sistema em funcionamento
 
-**Vídeo da demonstração:** [youtu.be/xcsVkiiJcVQ](https://youtu.be/xcsVkiiJcVQ) · [roteiro da demonstração](docs/parte4/demo.md) · [RAG, LangChain e LLM](docs/parte4/rag-e-llm.md)
+🎬 **Vídeo da apresentação:** [youtu.be/Glr2bbxWp9Y](https://youtu.be/Glr2bbxWp9Y) (10min16s) · [o que é mostrado em cada parte](docs/parte4/video.md) · [roteiro da demonstração](docs/parte4/demo.md) · [RAG, LangChain e LLM](docs/parte4/rag-e-llm.md)
+
+[![Vídeo da Parte 4 no YouTube](https://img.youtube.com/vi/Glr2bbxWp9Y/hqdefault.jpg)](https://youtu.be/Glr2bbxWp9Y)
 
 ---
 
@@ -530,7 +532,7 @@ Na borda, um **API Gateway** (Kong) e dois **BFFs**, um para o painel web e outr
 | Mensageria | RabbitMQ, com plugin MQTT |
 | Gateway | Kong |
 | Identidade | Keycloak |
-| Clientes da Parte 4 | Painel Web e consulta pública Mobile em HTML, CSS e JavaScript, servidos por Nginx |
+| Clientes da Parte 4 | Painel Web em React, Vite, TypeScript e MUI ([como criar uma tela](clients/web/README.md)); consulta pública Mobile em HTML, CSS e JavaScript. Ambos servidos por Nginx |
 
 ---
 

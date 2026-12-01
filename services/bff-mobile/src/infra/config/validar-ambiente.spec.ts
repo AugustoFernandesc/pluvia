@@ -15,7 +15,10 @@ describe('validarAmbiente', () => {
       PORT: 3000,
       TERRITORIO_URL: 'http://territorio:3000',
       RISCO_URL: 'http://risco:3000',
+      OPERACOES_URL: 'http://operacoes:3000',
+      ANALISE_URL: 'http://analise:8000',
       UPSTREAM_TIMEOUT_MS: 2_000,
+      ANALISE_TIMEOUT_MS: 60_000,
     });
   });
 

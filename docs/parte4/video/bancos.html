@@ -1,0 +1,63 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pluvia · Bancos por serviço</title>
+<style>
+body{margin:0;background:#f3f5f8;font-family:"IBM Plex Sans","Segoe UI",sans-serif;color:#0f1b2d}
+.p{padding:28px 36px} h1{margin:0;color:#0e2a4f;font-size:30px} p{color:#5b6b80;margin:6px 0 22px;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.c{background:#fff;border:1px solid #d5dde8;border-top:5px solid #1f5fae;border-radius:12px;padding:16px}
+.t{font-weight:700;font-size:19px;color:#0e2a4f} .i{font-family:Consolas,monospace;font-size:13px;color:#5b6b80;margin:4px 0 12px}
+.l{font-size:14px;margin:4px 0} .l span{display:inline-block;width:64px;color:#5b6b80}
+.s{margin-top:10px;color:#2e9e6a;font-weight:600;font-size:14px}
+</style></head><body><div class="p">
+<h1>Database per service · 10 bancos, 10 containers</h1>
+<p>Saída real de <code>docker compose ps</code> e <code>docker inspect</code>: cada banco tem container, volume e rede próprios. Nenhum serviço alcança a rede de dados de outro.</p>
+<div class="g">
+    <div class="c"><div class="t">analise</div>
+      <div class="i">pgvector/pgvector:pg17</div>
+      <div class="l"><span>rede</span>analise-dados</div>
+      <div class="l"><span>volume</span>analise-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">equipes</div>
+      <div class="i">postgres:17-alpine</div>
+      <div class="l"><span>rede</span>equipes-dados</div>
+      <div class="l"><span>volume</span>equipes-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">frota</div>
+      <div class="i">postgres:17-alpine</div>
+      <div class="l"><span>rede</span>frota-dados</div>
+      <div class="l"><span>volume</span>frota-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">keycloak</div>
+      <div class="i">postgres:17-alpine</div>
+      <div class="l"><span>rede</span>keycloak-dados</div>
+      <div class="l"><span>volume</span>keycloak-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">monitoramento</div>
+      <div class="i">timescale/timescaledb:2.19.3-pg17</div>
+      <div class="l"><span>rede</span>monitoramento-dados</div>
+      <div class="l"><span>volume</span>monitoramento-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">notificacoes</div>
+      <div class="i">postgres:17-alpine</div>
+      <div class="l"><span>rede</span>notificacoes-dados</div>
+      <div class="l"><span>volume</span>notificacoes-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">operacoes</div>
+      <div class="i">postgres:17-alpine</div>
+      <div class="l"><span>rede</span>operacoes-dados</div>
+      <div class="l"><span>volume</span>operacoes-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">risco-escrita</div>
+      <div class="i">postgres:17-alpine</div>
+      <div class="l"><span>rede</span>risco-escrita-dados</div>
+      <div class="l"><span>volume</span>risco-escrita-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">risco-leitura</div>
+      <div class="i">postgres:17-alpine</div>
+      <div class="l"><span>rede</span>risco-leitura-dados</div>
+      <div class="l"><span>volume</span>risco-leitura-db-dados</div>
+      <div class="s">● healthy</div></div>
+    <div class="c"><div class="t">territorio</div>
+      <div class="i">postgis/postgis:17-3.5-alpine</div>
+      <div class="l"><span>rede</span>territorio-dados</div>
+      <div class="l"><span>volume</span>territorio-db-dados</div>
+      <div class="s">● healthy</div></div></div></div></body></html>

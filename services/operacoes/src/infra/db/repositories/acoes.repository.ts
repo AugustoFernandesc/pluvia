@@ -13,6 +13,7 @@ const COLUNAS_ACAO = `id, regiao_id AS "regiaoId", sinalizacao_id AS "sinalizaca
   data::text AS data, turno, especialidade, categoria_recurso AS "categoriaRecurso",
   equipe_solicitada_id AS "equipeSolicitadaId", estado, equipe_id AS "equipeId", recurso_id AS "recursoId",
   motivo_rejeicao AS "motivoRejeicao", motivo_cancelamento AS "motivoCancelamento",
+  resultado, observacoes,
   criada_em AS "criadaEm", atualizada_em AS "atualizadaEm"`;
 
 const COLUNAS_SAGA = `id, acao_id AS "acaoId", estado, equipe_id AS "equipeId", recurso_id AS "recursoId", motivo,
@@ -39,11 +40,14 @@ export class RepositorioAcoesTypeorm implements RepositorioAcoes {
   constructor(private readonly banco: DataSource) {}
 
   async listar(filtro: FiltroAcoes): Promise<{ itens: Acao[]; total: number }> {
-    const onde = `WHERE ($1::text IS NULL OR estado = $1) AND ($2::uuid IS NULL OR regiao_id = $2)`;
-    const parametros = [filtro.estado ?? null, filtro.regiaoId ?? null];
+    const onde = `WHERE ($1::text IS NULL OR estado = $1) AND ($2::uuid IS NULL OR regiao_id = $2)
+      AND ($3::uuid IS NULL OR equipe_id = $3) AND ($4::date IS NULL OR data >= $4)
+      AND ($5::date IS NULL OR data <= $5)`;
+    const parametros = [filtro.estado ?? null, filtro.regiaoId ?? null, filtro.equipeId ?? null,
+      filtro.dataDe ?? null, filtro.dataAte ?? null];
     const [linhas, [{ total }]] = await Promise.all([
       this.banco.query(
-        `SELECT ${COLUNAS_ACAO} FROM acoes ${onde} ORDER BY criada_em DESC LIMIT $3 OFFSET $4`,
+        `SELECT ${COLUNAS_ACAO} FROM acoes ${onde} ORDER BY criada_em DESC LIMIT $6 OFFSET $7`,
         [...parametros, filtro.tamanho, (filtro.pagina - 1) * filtro.tamanho],
       ),
       this.banco.query(`SELECT count(*)::int AS total FROM acoes ${onde}`, parametros),
@@ -108,9 +112,10 @@ class TransacaoOperacoesTypeorm implements TransacaoOperacoes {
   async salvarAcao(a: Acao): Promise<void> {
     await this.m.query(
       `UPDATE acoes SET estado = $2, equipe_id = $3, recurso_id = $4, motivo_rejeicao = $5,
-         motivo_cancelamento = $6, atualizada_em = $7
+         motivo_cancelamento = $6, atualizada_em = $7, resultado = $8, observacoes = $9
        WHERE id = $1`,
-      [a.id, a.estado, a.equipeId, a.recursoId, a.motivoRejeicao, a.motivoCancelamento, a.atualizadaEm],
+      [a.id, a.estado, a.equipeId, a.recursoId, a.motivoRejeicao, a.motivoCancelamento, a.atualizadaEm,
+        a.resultado, a.observacoes],
     );
   }
 

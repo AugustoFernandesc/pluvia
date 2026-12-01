@@ -49,7 +49,8 @@ paths:
         - { name: estado, in: query, schema: { $ref: '#/components/schemas/EstadoAcao' } }
         - { name: regiaoId, in: query, schema: { type: string, format: uuid } }
         - { name: equipeId, in: query, schema: { type: string, format: uuid } }
-        - { name: data, in: query, schema: { type: string, format: date } }
+        - { name: dataDe, in: query, description: Primeira data da ação, inclusive, schema: { type: string, format: date } }
+        - { name: dataAte, in: query, description: Última data da ação, inclusive, schema: { type: string, format: date } }
         - $ref: '#/components/parameters/Pagina'
         - $ref: '#/components/parameters/Tamanho'
       responses:
@@ -307,6 +308,8 @@ components:
         recursoId: { type: string, format: uuid, nullable: true }
         motivoRejeicao: { type: string, nullable: true }
         motivoCancelamento: { type: string, nullable: true }
+        resultado: { type: string, nullable: true, description: Relato do agente ao concluir a execução em campo }
+        observacoes: { type: string, nullable: true }
         resultado: { type: string, nullable: true }
         criadaEm: { type: string, format: date-time }
         atualizadaEm: { type: string, format: date-time }

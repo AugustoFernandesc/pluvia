@@ -1,7 +1,7 @@
-import { join } from 'path';
-import { DataSource, DataSourceOptions } from 'typeorm';
+import { DataSourceOptions } from 'typeorm';
 
 import { Ambiente } from '@infra/config/validar-ambiente';
+import { CriaLeiturasChuva1764200000000 } from '@infra/db/migrations/1764200000000-CriaLeiturasChuva';
 
 export function criarOpcoesDoBanco(
   ambiente: Pick<
@@ -21,7 +21,10 @@ export function criarOpcoesDoBanco(
     username: ambiente.POSTGRES_USER,
     password: ambiente.POSTGRES_PASSWORD,
     synchronize: false,
-    entities: [join(__dirname, '..', 'repositories', '**', '*.schema.js')],
-    migrations: [join(__dirname, '..', 'migrations', '*.js')],
+    // O repositório usa SQL direto, sem entidades. As migrations vão em lista
+    // explícita para valerem também nos testes, que rodam o .ts sem compilar.
+    entities: [],
+    migrations: [CriaLeiturasChuva1764200000000],
+    migrationsRun: true,
   };
 }
