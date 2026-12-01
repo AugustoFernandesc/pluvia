@@ -5,9 +5,12 @@ import {
   Acao,
   AcaoNaoEncontrada,
   AcaoNaoProcessavel,
+  Conclusao,
   NovaAcao,
   TransicaoInvalida,
+  concluirExecucao,
   hojeEmLavras,
+  iniciarExecucao,
 } from '@domain/acao';
 import { Envelope, MensagemInvalida, criarEnvelope, texto } from '@domain/mensagem';
 import { PRAZO_SAGA_MS, TransacaoOperacoes, UNIDADE_DE_TRABALHO, UnidadeDeTrabalho } from '@domain/portas';
@@ -100,6 +103,8 @@ export class Orquestrador {
       recursoId: null,
       motivoRejeicao: null,
       motivoCancelamento: null,
+      resultado: null,
+      observacoes: null,
       criadaEm: agora,
       atualizadaEm: agora,
     };
@@ -184,6 +189,46 @@ export class Orquestrador {
           regiaoId: acao.regiaoId,
           motivo,
         }, saga?.id ?? acao.id),
+      );
+      return acao;
+    });
+  }
+
+  /** A equipe começou o trabalho no local. Não faz parte da SAGA, que já terminou. */
+  async iniciar(acaoId: string): Promise<Acao> {
+    return this.unidade.executar(async (tx) => {
+      const acao = await tx.acao(acaoId);
+      if (!acao) throw new AcaoNaoEncontrada(acaoId);
+      iniciarExecucao(acao, new Date());
+      await tx.salvarAcao(acao);
+      await tx.publicarEvento(
+        'operacoes.acao.iniciada',
+        criarEnvelope(ORIGEM, 'AcaoPreventivaIniciada', {
+          acaoId: acao.id,
+          regiaoId: acao.regiaoId,
+          equipeId: acao.equipeId,
+        }, acao.id),
+      );
+      return acao;
+    });
+  }
+
+  /** A equipe terminou. AcaoPreventivaConcluida é o sinal para encerrar as reservas (06-saga.md). */
+  async concluir(acaoId: string, conclusao: Conclusao): Promise<Acao> {
+    return this.unidade.executar(async (tx) => {
+      const acao = await tx.acao(acaoId);
+      if (!acao) throw new AcaoNaoEncontrada(acaoId);
+      concluirExecucao(acao, conclusao, new Date());
+      await tx.salvarAcao(acao);
+      await tx.publicarEvento(
+        'operacoes.acao.concluida',
+        criarEnvelope(ORIGEM, 'AcaoPreventivaConcluida', {
+          acaoId: acao.id,
+          regiaoId: acao.regiaoId,
+          equipeId: acao.equipeId,
+          recursoId: acao.recursoId,
+          resultado: acao.resultado,
+        }, acao.id),
       );
       return acao;
     });

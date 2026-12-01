@@ -223,6 +223,25 @@ describe('SAGA de abertura de ação (e2e)', () => {
       Boolean,
     );
     expect(confirmada?.dados).toEqual(expect.objectContaining({ sagaId, equipeId: EQUIPE, recursoId: CAMINHAO }));
+
+    // Execução em campo, depois da SAGA: iniciar e concluir, com evento de conclusão.
+    const daEquipe = await request(app.getHttpServer()).get(`/v1/acoes?equipeId=${EQUIPE}&dataDe=${amanha()}&dataAte=${amanha()}`);
+    expect(daEquipe.body.itens.map((i: { id: string }) => i.id)).toContain(acaoId);
+    const iniciada = await request(app.getHttpServer()).post(`/v1/acoes/${acaoId}/inicio`);
+    expect(iniciada.status).toBe(200);
+    expect(iniciada.body.estado).toBe('EM_EXECUCAO');
+    expect(iniciada.body._links.concluir).toEqual(expect.objectContaining({ method: 'POST' }));
+    expect((await request(app.getHttpServer()).post(`/v1/acoes/${acaoId}/inicio`)).status).toBe(409);
+    const concluida = await request(app.getHttpServer())
+      .post(`/v1/acoes/${acaoId}/conclusao`)
+      .send({ resultado: 'Bocas de lobo desobstruídas e canal liberado.' });
+    expect(concluida.status).toBe(200);
+    expect(concluida.body).toEqual(expect.objectContaining({ estado: 'CONCLUIDA', resultado: 'Bocas de lobo desobstruídas e canal liberado.' }));
+    const evento = await esperarAte<Mensagem | undefined>(
+      async () => eventos.find((e) => e.tipo === 'AcaoPreventivaConcluida' && e.dados.acaoId === acaoId),
+      Boolean,
+    );
+    expect(evento?.dados).toEqual(expect.objectContaining({ equipeId: EQUIPE, recursoId: CAMINHAO }));
   });
 
   it('recurso recusado: libera a equipe já reservada e rejeita a ação', async () => {
