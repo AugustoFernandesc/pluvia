@@ -46,7 +46,7 @@ services:
           - name: cors
             config:
               origins: ["http://localhost:5174"]
-              methods: ["GET", "OPTIONS"]
+              methods: ["GET", "POST", "OPTIONS"]
               headers: ["Accept", "Content-Type", "If-None-Match", "X-Request-ID"]
               exposed_headers: ["ETag", "X-Request-ID"]
               credentials: false
@@ -103,7 +103,7 @@ services:
           policy: local
       - name: cors
         config:
-          origins: ["http://localhost:5173"]
+          origins: ["http://localhost:5173", "http://localhost:5174"]
           methods: ["GET", "POST", "OPTIONS"]
           headers: ["Accept", "Content-Type"]
           credentials: false
